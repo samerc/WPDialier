@@ -1,6 +1,8 @@
-- Now works on Android 10, 11 and 12 (previously Android 13 and up)
-- Fixed: Settings no longer closes on Android 10-12
-- Contact editor: mistakes are marked in red with a short explanation
-- Clearer messages when a contact can't be saved, with what to do next
-- Saving to phone storage now uses your phone's own storage (Samsung and others)
-- Chat with unsaved numbers on WhatsApp, right from your call history
+- New: copy a number, or edit it before calling, from the history menu
+- New: paste a number from the clipboard on the keypad
+- New: chat on WhatsApp from the keypad, history menu and call details
+- New: "Missed only" filter now stays on until you turn it off
+- New: optional vibration when your call is answered (Settings)
+- New: SIM shown per call on dual-SIM phones
+- New: your most-called people at the top of People
+- Contact editor: only the name box is marked when a name or number is needed

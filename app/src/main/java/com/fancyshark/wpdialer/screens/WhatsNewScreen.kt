@@ -56,15 +56,14 @@ fun WhatsNewScreen(accent: Color, versionName: String, onDone: () -> Unit) {
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             listOf(
-                R.string.whatsnew_2_whatsapp,
-                R.string.whatsnew_2_contact,
-                R.string.whatsnew_2_accounts,
-                R.string.whatsnew_2_duplicates,
-                R.string.whatsnew_2_edit,
-                R.string.whatsnew_2_motion,
-                R.string.whatsnew_2_callchip,
-                R.string.whatsnew_2_tools,
-                R.string.whatsnew_2_dialpad,
+                R.string.whatsnew_3_copy,
+                R.string.whatsnew_3_paste,
+                R.string.whatsnew_3_whatsapp,
+                R.string.whatsnew_3_missed,
+                R.string.whatsnew_3_vibrate,
+                R.string.whatsnew_3_sim,
+                R.string.whatsnew_3_frequent,
+                R.string.whatsnew_3_editor,
             ).forEach { res ->
                 Row(Modifier.padding(vertical = 7.dp)) {
                     Text(
