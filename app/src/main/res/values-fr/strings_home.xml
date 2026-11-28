@@ -35,4 +35,14 @@
     <string name="dialpad_speed_dial_empty">aucun numéro abrégé sur la touche %1$d</string>
     <string name="dialpad_code_needs_default">les codes ne fonctionnent que si cette app est l\'app téléphone par défaut</string>
     <string name="home_speed_dial_key">maintenez %1$d sur le clavier</string>
+
+    <!-- QOL batch 1 -->
+    <string name="home_copy_number">copier le numéro</string>
+    <string name="home_edit_before_call">modifier avant d\'appeler</string>
+    <string name="home_number_copied">numéro copié</string>
+    <string name="home_missed_only_strip">appels manqués uniquement</string>
+    <string name="home_missed_only_clear">afficher tous les appels</string>
+    <string name="dialpad_paste_number">coller le numéro</string>
+    <string name="dialpad_paste_none">aucun numéro dans le presse-papiers</string>
+    <string name="dialpad_whatsapp_chip">discuter sur WhatsApp</string>
 </resources>

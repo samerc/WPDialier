@@ -35,4 +35,14 @@
     <string name="dialpad_speed_dial_empty">لا يوجد رقم اتصال سريع على المفتاح %1$d</string>
     <string name="dialpad_code_needs_default">تعمل الرموز فقط عندما يكون هذا تطبيق الهاتف الافتراضي</string>
     <string name="home_speed_dial_key">اضغط مطولاً على %1$d في لوحة المفاتيح</string>
+
+    <!-- QOL batch 1 -->
+    <string name="home_copy_number">نسخ الرقم</string>
+    <string name="home_edit_before_call">تعديل الرقم قبل الاتصال</string>
+    <string name="home_number_copied">تم نسخ الرقم</string>
+    <string name="home_missed_only_strip">عرض المكالمات الفائتة فقط</string>
+    <string name="home_missed_only_clear">عرض كل المكالمات</string>
+    <string name="dialpad_paste_number">لصق الرقم</string>
+    <string name="dialpad_paste_none">لا يوجد رقم هاتف في الحافظة</string>
+    <string name="dialpad_whatsapp_chip">المحادثة عبر واتساب</string>
 </resources>

@@ -64,6 +64,10 @@ object AppPrefs {
     private val _reachGesture = MutableStateFlow(false)
     val reachGesture: StateFlow<Boolean> = _reachGesture
 
+    /** History shows only missed calls; kept across launches (QOL). */
+    private val _missedOnly = MutableStateFlow(false)
+    val missedOnly: StateFlow<Boolean> = _missedOnly
+
     /** Home-screen live tiles flip between faces (WP "peek"). */
     private val _animateTiles = MutableStateFlow(true)
     val animateTiles: StateFlow<Boolean> = _animateTiles
@@ -119,6 +123,7 @@ object AppPrefs {
         _relativeTimes.value = p.bool("relative_times", false)
         _oneHandedLists.value = p.bool("one_handed_lists", false)
         _reachGesture.value = p.bool("reach_gesture", false)
+        _missedOnly.value = p.bool(KEY_MISSED_ONLY, false)
         _animateTiles.value = p.bool(KEY_TILES_ANIMATE, true)
         _transparentTiles.value = p.bool(KEY_TILES_TRANSPARENT, false)
         _setupDone.value = p.bool("setup_done", false)
@@ -156,6 +161,13 @@ object AppPrefs {
     fun setReachGesture(context: Context, on: Boolean) {
         _reachGesture.value = on
         prefs(context).edit().putBoolean("reach_gesture", on).apply()
+    }
+
+    const val KEY_MISSED_ONLY = "history_missed_only"
+
+    fun setMissedOnly(context: Context, on: Boolean) {
+        _missedOnly.value = on
+        prefs(context).edit().putBoolean(KEY_MISSED_ONLY, on).apply()
     }
 
     const val KEY_TILES_ANIMATE = "tiles_animate"

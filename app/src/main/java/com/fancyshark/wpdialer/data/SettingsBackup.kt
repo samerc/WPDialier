@@ -59,6 +59,7 @@ object SettingsBackup {
         "relative_times" to "b",
         "one_handed_lists" to "b",
         "reach_gesture" to "b",
+        "history_missed_only" to "b",
         "tiles_animate" to "b",
         "tiles_transparent" to "b",
         "dup_dismissed" to "s",

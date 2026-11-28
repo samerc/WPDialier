@@ -849,21 +849,28 @@ class MainActivity : ComponentActivity() {
         var missedLimit by androidx.compose.runtime.saveable.rememberSaveable {
             androidx.compose.runtime.mutableIntStateOf(com.fancyshark.wpdialer.data.HistoryPaging.PAGE_SIZE)
         }
-        // WP-style history filter: session-scoped, toggled from the app-bar
-        // menu (hoisted here so the missed query only runs while it's on).
-        var missedOnly by androidx.compose.runtime.saveable
-            .rememberSaveable { mutableStateOf(false) }
+        // WP-style history filter: toggled from the app-bar menu and kept
+        // across launches (hoisted here so the missed query only runs while
+        // it's on). The history page shows a strip while it's active.
+        val missedOnly by com.fancyshark.wpdialer.data.AppPrefs.missedOnly.collectAsState()
+        fun setMissedOnly(on: Boolean) =
+            com.fancyshark.wpdialer.data.AppPrefs.setMissedOnly(this@MainActivity, on)
         val historyOrNull by produceState<List<HistoryItem>?>(null, granted, tick, historyLimit) {
             value = if (granted) Repo.loadHistory(this@MainActivity, historyLimit) else emptyList()
         }
         val history = historyOrNull.orEmpty()
-        val missedHistory by produceState(
-            emptyList<HistoryItem>(), granted, tick, missedLimit, missedOnly,
+        // null = the missed query hasn't answered yet (a cold start with the
+        // filter already on must show progress, not "no missed calls").
+        val missedHistoryOrNull by produceState<List<HistoryItem>?>(
+            null, granted, tick, missedLimit, missedOnly,
         ) {
-            if (granted && missedOnly) {
-                value = Repo.loadHistory(this@MainActivity, missedLimit, missedOnly = true)
+            value = if (granted && missedOnly) {
+                Repo.loadHistory(this@MainActivity, missedLimit, missedOnly = true)
+            } else {
+                null
             }
         }
+        val missedHistory = missedHistoryOrNull.orEmpty()
 
         val setupDone by com.fancyshark.wpdialer.data.AppPrefs.setupDone.collectAsState()
         val whatsNewVisible by showWhatsNew.collectAsState()
@@ -1081,7 +1088,7 @@ class MainActivity : ComponentActivity() {
                             val missedReq by missedFilterRequest.collectAsState()
                             LaunchedEffect(missedReq) {
                                 if (missedReq) {
-                                    missedOnly = true
+                                    setMissedOnly(true)
                                     missedFilterRequest.value = false
                                 }
                             }
@@ -1110,7 +1117,13 @@ class MainActivity : ComponentActivity() {
                                         val paging = com.fancyshark.wpdialer.data.HistoryPaging
                                         HistoryPage(
                                             items = shownHistory,
-                                            loading = historyOrNull == null && !missedOnly,
+                                            loading = if (missedOnly) {
+                                                missedHistoryOrNull == null && historyOrNull == null
+                                            } else {
+                                                historyOrNull == null
+                                            },
+                                            missedOnlyOn = missedOnly,
+                                            onClearMissedOnly = { setMissedOnly(false) },
                                             reminders = reminders,
                                             onRemind = { remindPickerFor = it },
                                             onCancelReminder = { confirmCancelReminder = it },
@@ -1156,6 +1169,12 @@ class MainActivity : ComponentActivity() {
                                                 com.fancyshark.wpdialer.data.AppPrefs
                                                     .addSpeedDial(this@MainActivity, number)
                                             },
+                                            onEditBeforeCall = { number ->
+                                                // Fresh state key: a Dialpad entry equal to an
+                                                // earlier one would restore its old typed text.
+                                                nonce += 1
+                                                pagePush(Screen.Dialpad(number))
+                                            },
                                         )
                                     },
                                     stringResource(R.string.main_page_speed_dial) to {
@@ -1200,7 +1219,7 @@ class MainActivity : ComponentActivity() {
                                     stringResource(
                                         if (missedOnly) R.string.main_menu_all_calls
                                         else R.string.main_menu_missed_only,
-                                    ) to { missedOnly = !missedOnly },
+                                    ) to { setMissedOnly(!missedOnly) },
                                     stringResource(R.string.main_menu_delete_all_history) to { confirmClearHistory = true },
                                 ),
                                 onSwipeDown = if (reachEnabled) {

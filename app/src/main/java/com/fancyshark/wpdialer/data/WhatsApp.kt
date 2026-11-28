@@ -40,4 +40,12 @@ object WhatsApp {
             .setPackage(pkg)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
+
+    /** Starts [intent]; false when WhatsApp vanished since it was built. */
+    fun launch(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: android.content.ActivityNotFoundException) {
+        false
+    }
 }

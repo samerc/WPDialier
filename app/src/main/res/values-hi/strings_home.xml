@@ -35,4 +35,14 @@
     <string name="dialpad_speed_dial_empty">कुंजी %1$d पर कोई स्पीड डायल नंबर नहीं है</string>
     <string name="dialpad_code_needs_default">कोड तभी काम करते हैं जब यह डिफ़ॉल्ट फ़ोन ऐप हो</string>
     <string name="home_speed_dial_key">कीपैड पर %1$d दबाकर रखें</string>
+
+    <!-- QOL batch 1 -->
+    <string name="home_copy_number">नंबर कॉपी करें</string>
+    <string name="home_edit_before_call">कॉल से पहले बदलें</string>
+    <string name="home_number_copied">नंबर कॉपी हो गया</string>
+    <string name="home_missed_only_strip">सिर्फ़ छूटी हुई कॉल दिख रही हैं</string>
+    <string name="home_missed_only_clear">सभी कॉल दिखाएँ</string>
+    <string name="dialpad_paste_number">नंबर पेस्ट करें</string>
+    <string name="dialpad_paste_none">क्लिपबोर्ड में कोई नंबर नहीं</string>
+    <string name="dialpad_whatsapp_chip">WhatsApp पर चैट करें</string>
 </resources>

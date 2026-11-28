@@ -37,4 +37,14 @@
     <string name="dialpad_speed_dial_empty">no speed dial number on key %1$d</string>
     <string name="dialpad_code_needs_default">codes work only while this is the default phone app</string>
     <string name="home_speed_dial_key">hold %1$d on the keypad</string>
+
+    <!-- QOL batch 1 -->
+    <string name="home_copy_number">copy number</string>
+    <string name="home_edit_before_call">edit before call</string>
+    <string name="home_number_copied">number copied</string>
+    <string name="home_missed_only_strip">showing missed calls only</string>
+    <string name="home_missed_only_clear">show all calls</string>
+    <string name="dialpad_paste_number">paste number</string>
+    <string name="dialpad_paste_none">no phone number on the clipboard</string>
+    <string name="dialpad_whatsapp_chip">chat on WhatsApp</string>
 </resources>

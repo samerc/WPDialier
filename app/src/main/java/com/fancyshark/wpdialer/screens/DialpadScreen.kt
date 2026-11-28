@@ -281,14 +281,14 @@ fun DialpadScreen(
 
         // T9 smart dial: match typed digits against contact names and numbers.
         // All matches, scrollable, anchored just above the keypad.
-        val entries by androidx.compose.runtime.produceState(
-            emptyList<PreparedDialEntry>(),
-        ) {
+        // null = still loading (the WhatsApp chip must not guess "unsaved").
+        val loadedEntries by androidx.compose.runtime.produceState<List<PreparedDialEntry>?>(null) {
             value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 com.fancyshark.wpdialer.data.Repo.loadDialEntries(context)
                     .map { PreparedDialEntry(it) }
             }
         }
+        val entries = loadedEntries ?: emptyList()
         // Contact id -> thumbnail URI for the match tiles: one query up front
         // instead of a lookup per row (ContactTile decodes + caches them).
         val photos by androidx.compose.runtime.produceState(emptyMap<Long, String>()) {
@@ -355,6 +355,61 @@ fun DialpadScreen(
             }
         }
         if (suggestions.isNotEmpty()) Spacer(Modifier.height(8.dp))
+
+        // One action chip above the keys: "paste number" while the pad is
+        // empty and the clipboard holds a number, "chat on WhatsApp" when the
+        // typed number matches no contact. The clipboard is judged from its
+        // description only; its text is read when the chip is tapped (Android
+        // 12+ toasts on every read). Windows without focus can't read it on
+        // Android 10 at all, hence the focus gate.
+        val windowFocused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+        var pasteUsed by rememberSaveable { mutableStateOf(false) }
+        val clipHasNumber by androidx.compose.runtime.produceState(
+            false, windowFocused, number.isEmpty(), pasteUsed,
+        ) {
+            value = number.isEmpty() && !pasteUsed && windowFocused &&
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    com.fancyshark.wpdialer.data.ClipboardNumber.mayHoldNumber(context)
+                }
+        }
+        val whatsAppIntent by androidx.compose.runtime.produceState<android.content.Intent?>(
+            null, number, loadedEntries,
+        ) {
+            value = null
+            val known = loadedEntries ?: return@produceState
+            val dialable = SpecialCodes.splitPostDial(number).first
+            if (number.isEmpty() || number.any { it == '*' || it == '#' } ||
+                SpecialCodes.hasPostDial(number) || dialable.count { it.isDigit() } < 6
+            ) {
+                return@produceState
+            }
+            // Settle on the typed number first — this runs a package lookup.
+            kotlinx.coroutines.delay(250)
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                if (known.any { com.fancyshark.wpdialer.data.Repo.numbersMatch(it.entry.number, dialable) }) {
+                    null
+                } else {
+                    com.fancyshark.wpdialer.data.WhatsApp.chatIntent(context, dialable)
+                }
+            }
+        }
+        val noNumberToast = stringResource(com.fancyshark.wpdialer.R.string.dialpad_paste_none)
+        if (clipHasNumber) {
+            DialChip(stringResource(com.fancyshark.wpdialer.R.string.dialpad_paste_number)) {
+                pasteUsed = true
+                val pasted = com.fancyshark.wpdialer.data.ClipboardNumber.read(context)
+                if (pasted != null) {
+                    Haptics.tick(context)
+                    number = pasted
+                } else {
+                    com.fancyshark.wpdialer.ui.MetroToast.show(noNumberToast)
+                }
+            }
+        } else whatsAppIntent?.let { intent ->
+            DialChip(stringResource(com.fancyshark.wpdialer.R.string.dialpad_whatsapp_chip)) {
+                com.fancyshark.wpdialer.data.WhatsApp.launch(context, intent)
+            }
+        }
 
         // The SIM the call tile will use, when that's already decided —
         // mirrors MainActivity.placeCall: contact preference, then the global
@@ -468,6 +523,14 @@ fun DialpadScreen(
         }
         Spacer(Modifier.height(12.dp))
     }
+    }
+}
+
+/** A small bordered action above the keypad (paste number, WhatsApp). */
+@Composable
+private fun DialChip(text: String, onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+        com.fancyshark.wpdialer.ui.MetroButton(text, onClick = onClick)
     }
 }
 

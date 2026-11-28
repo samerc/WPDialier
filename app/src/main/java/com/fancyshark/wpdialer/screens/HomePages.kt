@@ -83,6 +83,9 @@ fun HistoryPage(
     onBlock: (String) -> Unit,
     onDetails: (HistoryItem) -> Unit,
     onAddSpeedDial: (String) -> Unit,
+    onEditBeforeCall: (String) -> Unit = {},
+    missedOnlyOn: Boolean = false,
+    onClearMissedOnly: () -> Unit = {},
     emptyText: String? = null,
     onRemind: (String) -> Unit = {},
     reminders: List<com.fancyshark.wpdialer.data.Reminder> = emptyList(),
@@ -96,6 +99,9 @@ fun HistoryPage(
         reminders.forEach { r ->
             ReminderStrip(r, items, onCancel = { onCancelReminder(r) })
         }
+        // The filter now survives restarts: say so, so a short list is never
+        // mistaken for a wiped call log.
+        if (missedOnlyOn) MissedOnlyStrip(onClearMissedOnly)
         if (loading) {
             MetroProgressDots(Modifier.padding(top = 12.dp))
         } else if (items.isEmpty()) {
@@ -112,9 +118,36 @@ fun HistoryPage(
         } else {
             HistoryList(
                 items, accent, onCall, onText, onSave, onProfile, onDelete, onBlock,
-                onDetails, onAddSpeedDial, onRemind, canLoadMore, onLoadMore,
+                onDetails, onAddSpeedDial, onRemind, onEditBeforeCall, canLoadMore, onLoadMore,
             )
         }
+    }
+}
+
+/** "showing missed calls only" with a close mark that turns the filter off. */
+@Composable
+private fun MissedOnlyStrip(onClear: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 8.dp, top = 4.dp)
+            .background(Metro.Chrome)
+            .padding(start = 12.dp),
+    ) {
+        Text(
+            stringResource(com.fancyshark.wpdialer.R.string.home_missed_only_strip),
+            color = Metro.Foreground,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        MetroCloseMark(
+            stringResource(com.fancyshark.wpdialer.R.string.home_missed_only_clear),
+            fontSize = 16.sp,
+        ) { onClear() }
     }
 }
 
@@ -225,6 +258,7 @@ private fun HistoryList(
     onDetails: (HistoryItem) -> Unit,
     onAddSpeedDial: (String) -> Unit,
     onRemind: (String) -> Unit,
+    onEditBeforeCall: (String) -> Unit,
     canLoadMore: Boolean,
     onLoadMore: () -> Unit,
 ) {
@@ -434,22 +468,40 @@ private fun HistoryList(
                             // Withheld/private calls have no number — only
                             // delete makes sense (blocking "" would insert a
                             // junk row, details would aggregate all of them).
+                            val waIntent = if (item.number.isNotBlank() && item.name.isNullOrBlank()) {
+                                remember(item.number) {
+                                    com.fancyshark.wpdialer.data.WhatsApp.chatIntent(context, item.number)
+                                }
+                            } else null
+                            val numberCopied = stringResource(com.fancyshark.wpdialer.R.string.home_number_copied)
                             (
                                 if (item.number.isBlank()) {
                                     listOf(
                                         stringResource(com.fancyshark.wpdialer.R.string.home_delete) to { onDelete(group.toList()) },
                                     )
                                 } else {
-                                    listOf(
-                                        stringResource(com.fancyshark.wpdialer.R.string.home_details) to {
+                                    buildList {
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_details) to {
                                             armContinuum()
                                             onDetails(item)
-                                        },
-                                        stringResource(com.fancyshark.wpdialer.R.string.home_delete) to { onDelete(group.toList()) },
-                                        stringResource(com.fancyshark.wpdialer.R.string.home_remind_me) to { onRemind(item.number) },
-                                        stringResource(com.fancyshark.wpdialer.R.string.home_add_to_speed_dial) to { onAddSpeedDial(item.number) },
-                                        stringResource(com.fancyshark.wpdialer.R.string.home_block) to { onBlock(item.number) },
-                                    )
+                                        })
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_copy_number) to {
+                                            copyNumberWithToast(context, item.number, numberCopied)
+                                        })
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_edit_before_call) to {
+                                            onEditBeforeCall(item.number)
+                                        })
+                                        if (waIntent != null) {
+                                            add(stringResource(com.fancyshark.wpdialer.R.string.home_whatsapp) to {
+                                                com.fancyshark.wpdialer.data.WhatsApp.launch(context, waIntent)
+                                                Unit
+                                            })
+                                        }
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_delete) to { onDelete(group.toList()) })
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_remind_me) to { onRemind(item.number) })
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_add_to_speed_dial) to { onAddSpeedDial(item.number) })
+                                        add(stringResource(com.fancyshark.wpdialer.R.string.home_block) to { onBlock(item.number) })
+                                    }
                                 }
                                 ).forEach { (label, action) ->
                                 androidx.compose.material3.DropdownMenuItem(
@@ -503,11 +555,8 @@ private fun HistoryList(
                                         Icons.AutoMirrored.Filled.Chat,
                                         stringResource(com.fancyshark.wpdialer.R.string.home_whatsapp), accent,
                                     ) {
-                                        try {
-                                            context.startActivity(waIntent)
-                                        } catch (_: android.content.ActivityNotFoundException) {
-                                            // Uninstalled since the row expanded.
-                                        }
+                                        // False = uninstalled since the row expanded.
+                                        com.fancyshark.wpdialer.data.WhatsApp.launch(context, waIntent)
                                     }
                                 }
                             } else {
@@ -581,6 +630,17 @@ private fun HistoryAction(
     }
 }
 
+/**
+ * Copies [number] as stored (raw, never the formatted text). Android 13+
+ * confirms the copy itself, so only older versions get our own toast.
+ */
+private fun copyNumberWithToast(context: android.content.Context, number: String, message: String) {
+    val ok = com.fancyshark.wpdialer.data.ClipboardNumber.copy(context, number, number)
+    if (ok && android.os.Build.VERSION.SDK_INT < 33) {
+        com.fancyshark.wpdialer.ui.MetroToast.show(message)
+    }
+}
+
 /** WP 8.1 call details: every call with this number, with durations. */
 @Composable
 fun CallDetailsScreen(
@@ -640,6 +700,16 @@ fun CallDetailsScreen(
                 Icons.AutoMirrored.Filled.Message,
                 stringResource(com.fancyshark.wpdialer.R.string.home_text), accent,
             ) { onText(number) }
+            // Any number WhatsApp can resolve (installed, valid international form).
+            val waIntent = remember(number) {
+                com.fancyshark.wpdialer.data.WhatsApp.chatIntent(context, number)
+            }
+            if (waIntent != null) {
+                HistoryAction(
+                    Icons.AutoMirrored.Filled.Chat,
+                    stringResource(com.fancyshark.wpdialer.R.string.home_whatsapp), accent,
+                ) { com.fancyshark.wpdialer.data.WhatsApp.launch(context, waIntent) }
+            }
         }
         Text(
             stringResource(com.fancyshark.wpdialer.R.string.home_note_hint),
