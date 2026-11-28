@@ -98,4 +98,8 @@
     <string name="about_report_hint">email us the app\'s local error log</string>
     <string name="about_report_subject">Dialer 8 problem report</string>
     <string name="about_report_no_crash">(no crashes recorded)</string>
+
+    <!-- QOL batch 2 -->
+    <string name="settings_vibrate_answer_title">Vibrate when answered</string>
+    <string name="settings_vibrate_answer_hint">a short buzz when the other person picks up an outgoing call, so you can bring the phone back to your ear</string>
 </resources>

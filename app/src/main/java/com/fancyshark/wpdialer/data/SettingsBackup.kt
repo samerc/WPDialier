@@ -60,6 +60,7 @@ object SettingsBackup {
         "one_handed_lists" to "b",
         "reach_gesture" to "b",
         "history_missed_only" to "b",
+        "vibrate_on_answer" to "b",
         "tiles_animate" to "b",
         "tiles_transparent" to "b",
         "dup_dismissed" to "s",

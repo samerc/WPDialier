@@ -68,6 +68,10 @@ object AppPrefs {
     private val _missedOnly = MutableStateFlow(false)
     val missedOnly: StateFlow<Boolean> = _missedOnly
 
+    /** Short double buzz when the far end answers an outgoing call (default off). */
+    private val _vibrateOnAnswer = MutableStateFlow(false)
+    val vibrateOnAnswer: StateFlow<Boolean> = _vibrateOnAnswer
+
     /** Home-screen live tiles flip between faces (WP "peek"). */
     private val _animateTiles = MutableStateFlow(true)
     val animateTiles: StateFlow<Boolean> = _animateTiles
@@ -124,6 +128,7 @@ object AppPrefs {
         _oneHandedLists.value = p.bool("one_handed_lists", false)
         _reachGesture.value = p.bool("reach_gesture", false)
         _missedOnly.value = p.bool(KEY_MISSED_ONLY, false)
+        _vibrateOnAnswer.value = p.bool(KEY_VIBRATE_ANSWER, false)
         _animateTiles.value = p.bool(KEY_TILES_ANIMATE, true)
         _transparentTiles.value = p.bool(KEY_TILES_TRANSPARENT, false)
         _setupDone.value = p.bool("setup_done", false)
@@ -164,6 +169,16 @@ object AppPrefs {
     }
 
     const val KEY_MISSED_ONLY = "history_missed_only"
+    const val KEY_VIBRATE_ANSWER = "vibrate_on_answer"
+
+    fun setVibrateOnAnswer(context: Context, on: Boolean) {
+        _vibrateOnAnswer.value = on
+        prefs(context).edit().putBoolean(KEY_VIBRATE_ANSWER, on).apply()
+    }
+
+    /** Fresh read for the in-call service, where [init] may not have run. */
+    fun vibrateOnAnswerNow(context: Context): Boolean =
+        prefs(context).bool(KEY_VIBRATE_ANSWER, false)
 
     fun setMissedOnly(context: Context, on: Boolean) {
         _missedOnly.value = on

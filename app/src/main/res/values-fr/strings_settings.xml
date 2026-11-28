@@ -98,4 +98,8 @@
     <string name="about_report_hint">envoyez-nous le journal d\'erreurs local de l\'app</string>
     <string name="about_report_subject">Rapport de problème Dialer 8</string>
     <string name="about_report_no_crash">(aucun plantage enregistré)</string>
+
+    <!-- QOL batch 2 -->
+    <string name="settings_vibrate_answer_title">Vibrer à la réponse</string>
+    <string name="settings_vibrate_answer_hint">une courte vibration quand votre correspondant décroche un appel sortant, pour remettre le téléphone à l\'oreille</string>
 </resources>

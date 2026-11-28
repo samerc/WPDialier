@@ -91,6 +91,22 @@ class WpInCallService : InCallService() {
     // reposts below to actual name arrivals (details updates can be chatty).
     private val lastTelecomName = HashMap<Call, String?>()
 
+    // Previous state per call, and the calls already buzzed for — the
+    // answered-call vibration needs the DIALING -> ACTIVE edge, once.
+    private val lastState = HashMap<Call, Int>()
+    private val buzzed = HashSet<Call>()
+
+    private fun maybeBuzzOnAnswer(call: Call, newState: Int) {
+        val previous = lastState.put(call, newState)
+        val outgoing = call.details.callDirection == Call.Details.DIRECTION_OUTGOING
+        if (AnswerBuzz.shouldBuzz(previous, newState, outgoing, call in buzzed) &&
+            com.fancyshark.wpdialer.data.AppPrefs.vibrateOnAnswerNow(this)
+        ) {
+            buzzed += call
+            com.fancyshark.wpdialer.ui.Haptics.answered(this)
+        }
+    }
+
     private val notifyCallback = object : Call.Callback() {
         // Telecom resolves its contact match / CNAP name asynchronously and
         // delivers it here after onCallAdded — an already-posted number-only
@@ -109,6 +125,7 @@ class WpInCallService : InCallService() {
         }
 
         override fun onStateChanged(call: Call, newState: Int) {
+            maybeBuzzOnAnswer(call, newState)
             // Another call's state change must not kill the notification of a
             // call that is still ringing (e.g. hanging up A while B rings).
             if (newState != Call.STATE_RINGING && CallManager.ringingCall() == null) {
@@ -295,6 +312,7 @@ class WpInCallService : InCallService() {
         CallManager.service = this
         CallManager.onCallAdded(call)
         call.registerCallback(notifyCallback)
+        lastState[call] = CallManager.stateOf(call)
 
         when (CallManager.stateOf(call)) {
             Call.STATE_RINGING -> {
@@ -357,6 +375,8 @@ class WpInCallService : InCallService() {
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(notifyCallback)
         lastTelecomName.remove(call)
+        lastState.remove(call)
+        buzzed.remove(call)
         CallManager.onCallRemoved(call)
         // A surviving ringing call keeps (or regains) its notification —
         // but never relight a screen the user deliberately blanked (same

@@ -297,6 +297,19 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(30.dp))
+        val vibrateOnAnswer by AppPrefs.vibrateOnAnswer.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_vibrate_answer_title), vibrateOnAnswer, accent.color) {
+            AppPrefs.setVibrateOnAnswer(context, it)
+        }
+        Text(
+            stringResource(R.string.settings_vibrate_answer_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
         val selawik by FontStore.selawik.collectAsState()
         Text(
             stringResource(R.string.settings_font_title),

@@ -98,4 +98,8 @@
     <string name="about_report_hint">أرسل لنا سجل الأخطاء المحلي للتطبيق</string>
     <string name="about_report_subject">تقرير مشكلة Dialer 8</string>
     <string name="about_report_no_crash">(لا أعطال مسجلة)</string>
+
+    <!-- QOL batch 2 -->
+    <string name="settings_vibrate_answer_title">اهتزاز عند الرد</string>
+    <string name="settings_vibrate_answer_hint">اهتزاز قصير عندما يرد الطرف الآخر على مكالمة صادرة، لتقرّب الهاتف من أذنك</string>
 </resources>

@@ -98,4 +98,8 @@
     <string name="about_report_hint">ऐप का स्थानीय त्रुटि लॉग हमें ईमेल करें</string>
     <string name="about_report_subject">Dialer 8 समस्या रिपोर्ट</string>
     <string name="about_report_no_crash">(कोई क्रैश दर्ज नहीं)</string>
+
+    <!-- QOL batch 2 -->
+    <string name="settings_vibrate_answer_title">जवाब मिलने पर कंपन</string>
+    <string name="settings_vibrate_answer_hint">जब सामने वाला आपकी आउटगोइंग कॉल उठाए तो हल्का कंपन, ताकि आप फ़ोन कान के पास ला सकें</string>
 </resources>

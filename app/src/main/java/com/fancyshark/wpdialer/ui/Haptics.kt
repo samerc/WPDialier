@@ -39,6 +39,21 @@ object Haptics {
             .edit().putInt("haptics_level", _level.value).apply()
     }
 
+    /**
+     * Two short pulses — "they picked up". Deliberately not [tick]: it is its
+     * own setting, so the keypad-haptics toggle and battery saver don't mute it.
+     */
+    fun answered(context: Context) {
+        runCatching {
+            val vibrator = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                context.getSystemService(android.os.Vibrator::class.java)
+            } ?: return
+            vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 70, 90, 70), -1))
+        }
+    }
+
     fun tick(context: Context) {
         if (!_enabled.value) return
         val power = context.getSystemService(PowerManager::class.java)
