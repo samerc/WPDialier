@@ -92,7 +92,7 @@
     <string name="type_rel_assistant">assistant</string>
     <string name="type_rel_referred_by">recommandé par</string>
     <!-- Field checks and save errors (contact editor) -->
-    <string name="cform_err_name_or_number">ajoutez un nom ou un numéro de téléphone</string>
+    <string name="cform_err_name_or_number">ajoutez un nom, ou un numéro ci-dessous — l\'un des deux suffit</string>
     <string name="cform_err_phone">ceci ne ressemble pas à un numéro — utilisez des chiffres, des espaces et + * #</string>
     <string name="cform_err_email">ceci ne ressemble pas à une adresse e-mail (comme nom@exemple.com)</string>
     <plurals name="cform_fields_need_fixing">

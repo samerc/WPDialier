@@ -37,10 +37,9 @@ class ContactValidationTest {
 
     @Test fun newContactNeedsNameOrNumber() {
         val errors = ContactValidation.validate(form(phones = listOf("")), requireNameOrNumber = true)
-        assertEquals(
-            listOf(FieldRef("name", 0, 0), FieldRef("phone", 0, 0)),
-            errors.keys.toList(),
-        )
+        // Only the name box is marked — a red phone box too made testers
+        // think both were required.
+        assertEquals(listOf(FieldRef("name", 0, 0)), errors.keys.toList())
         assertTrue(errors.values.all { it == FieldError.NEED_NAME_OR_NUMBER })
         assertTrue(ContactValidation.validate(form(name = EditName(given = "Maya")), true).isEmpty())
         assertTrue(ContactValidation.validate(form(phones = listOf("70111222")), true).isEmpty())

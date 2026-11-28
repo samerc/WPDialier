@@ -92,7 +92,7 @@
     <string name="type_rel_assistant">सहायक</string>
     <string name="type_rel_referred_by">द्वारा रेफ़र किया गया</string>
     <!-- Field checks and save errors (contact editor) -->
-    <string name="cform_err_name_or_number">कोई नाम या फ़ोन नंबर जोड़ें</string>
+    <string name="cform_err_name_or_number">कोई नाम जोड़ें, या नीचे फ़ोन नंबर — दोनों में से एक काफ़ी है</string>
     <string name="cform_err_phone">यह फ़ोन नंबर जैसा नहीं लगता — अंक, स्पेस और + * # का उपयोग करें</string>
     <string name="cform_err_email">यह ईमेल पता जैसा नहीं लगता (जैसे name@example.com)</string>
     <plurals name="cform_fields_need_fixing">

@@ -43,13 +43,10 @@ object ContactValidation {
             val hasName = form.raws.any { !it.name.isBlank }
             val hasNumber = form.raws.any { r -> r.phones.any { p -> p.number.any { it.isDigit() } } }
             if (!hasName && !hasNumber) {
+                // One mark only, on the name box: a second red box with the
+                // same message read as "both are required" (tester report) —
+                // the message itself says either one is enough.
                 out[FieldRef("name", 0, 0)] = FieldError.NEED_NAME_OR_NUMBER
-                // Point at the first phone box too, so both options light up.
-                form.raws.forEachIndexed { ri, r ->
-                    if (r.phones.isNotEmpty() && out.size == 1) {
-                        out[FieldRef("phone", ri, 0)] = FieldError.NEED_NAME_OR_NUMBER
-                    }
-                }
             }
         }
         form.raws.forEachIndexed { ri, r ->
