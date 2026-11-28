@@ -859,6 +859,20 @@ class MainActivity : ComponentActivity() {
             value = if (granted) Repo.loadHistory(this@MainActivity, historyLimit) else emptyList()
         }
         val history = historyOrNull.orEmpty()
+        // "Frequent" at the top of People: derived from the call log, redone
+        // when contacts load or a newer call lands (not on every refresh tick).
+        val newestCallId = history.firstOrNull()?.id
+        val frequentIds by produceState(emptyList<Long>(), granted, contactsOrNull, newestCallId) {
+            value = if (granted && contactsOrNull != null) {
+                com.fancyshark.wpdialer.data.FrequentContacts.load(this@MainActivity)
+            } else {
+                emptyList()
+            }
+        }
+        val frequentContacts = remember(frequentIds, contacts) {
+            val byId = contacts.associateBy { it.id }
+            frequentIds.mapNotNull { byId[it] }
+        }
         // null = the missed query hasn't answered yet (a cold start with the
         // filter already on must show progress, not "no missed calls").
         val missedHistoryOrNull by produceState<List<HistoryItem>?>(
@@ -1192,6 +1206,7 @@ class MainActivity : ComponentActivity() {
                                             contacts,
                                             accent.color,
                                             loading = contactsOrNull == null,
+                                            frequent = frequentContacts,
                                         ) {
                                             pagePush(Screen.Contact(it.id))
                                         }

@@ -265,6 +265,9 @@ private fun HistoryList(
     val context = androidx.compose.ui.platform.LocalContext.current
     val accentText = Metro.textAccent(accent)
     val notes by com.fancyshark.wpdialer.data.CallNotes.notes.collectAsState()
+    // Dual-SIM only: which line each call used. A call whose account no
+    // longer matches a current SIM shows nothing rather than a guess.
+    val simLabels = remember { simLabelsByAccount(context) }
     // WP 8.1 groups consecutive calls with the same number and type: "(2)".
     // Bounded to the same calendar day so a group delete never removes old
     // entries the row's single timestamp doesn't represent.
@@ -428,10 +431,12 @@ private fun HistoryList(
                                     com.fancyshark.wpdialer.R.string.home_history_subtitle,
                                     Repo.historyTypeShort(context, item.type),
                                     Repo.historyWhen(item.date),
-                                ),
+                                ) + (simLabels[item.phoneAccount]?.let { "  \u00b7  $it" } ?: ""),
                                 color = Metro.Subtle,
                                 style = Metro.Type.Small,
                                 fontWeight = FontWeight.Light,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -631,6 +636,15 @@ private fun HistoryAction(
 }
 
 /**
+ * Flattened phone-account id to its label, only when the phone has two or
+ * more usable SIMs (one SIM needs no marker). Computed once per list.
+ */
+private fun simLabelsByAccount(context: android.content.Context): Map<String, String> {
+    val sims = com.fancyshark.wpdialer.data.Sims.options(context)
+    return if (sims.size < 2) emptyMap() else sims.associate { it.flat to it.label }
+}
+
+/**
  * Copies [number] as stored (raw, never the formatted text). Android 13+
  * confirms the copy itself, so only older versions get our own toast.
  */
@@ -656,6 +670,7 @@ fun CallDetailsScreen(
         history.filter { Repo.numbersMatch(it.number, number) }
     }
     val notes by com.fancyshark.wpdialer.data.CallNotes.notes.collectAsState()
+    val simLabels = remember { simLabelsByAccount(context) }
     // Call-log row id whose note editor is open / whose note awaits delete.
     var editingNoteFor by androidx.compose.runtime.saveable.rememberSaveable {
         mutableStateOf<Long?>(null)
@@ -736,6 +751,7 @@ fun CallDetailsScreen(
                     )
                     Text(
                         Repo.historyTypeShort(context, e.type) +
+                            (simLabels[e.phoneAccount]?.let { "  ·  $it" } ?: "") +
                             if (e.duration > 0) {
                                 stringResource(
                                     com.fancyshark.wpdialer.R.string.home_details_duration,
@@ -993,11 +1009,16 @@ private class JumpIndex(locale: java.util.Locale) {
     }
 }
 
+private object FrequentHeader
+
+private class FrequentRow(val contact: ContactItem)
+
 @Composable
 fun PeoplePage(
     contacts: List<ContactItem>,
     accent: Color,
     loading: Boolean = false,
+    frequent: List<ContactItem> = emptyList(),
     onOpen: (ContactItem) -> Unit,
 ) {
     if (loading) {
@@ -1033,7 +1054,18 @@ fun PeoplePage(
             }
         list to positions
     }
-    val (list, positions) = entries
+    // "frequent" sits above the letters; the jump grid's targets shift by it.
+    // Its rows are wrapped so a contact listed twice never repeats a lazy key.
+    val showFrequent = frequent.isNotEmpty() && contacts.size >= 8
+    val prefix: List<Any> = if (showFrequent) {
+        listOf(FrequentHeader) + frequent.map { FrequentRow(it) }
+    } else {
+        emptyList()
+    }
+    val list: List<Any> = remember(entries, prefix) { prefix + entries.first }
+    val positions: Map<String, Int> = remember(entries, prefix) {
+        entries.second.mapValues { it.value + prefix.size }
+    }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var showJump by remember { mutableStateOf(false) }
@@ -1058,12 +1090,24 @@ fun PeoplePage(
                 key = { i ->
                     when (val e = list[i]) {
                         is ContactItem -> "c_${e.id}"
+                        is FrequentRow -> "f_${e.contact.id}"
                         else -> "h_${i}_$e"
                     }
                 },
-                contentType = { if (list[it] is ContactItem) 1 else 0 },
+                contentType = { if (list[it] is ContactItem || list[it] is FrequentRow) 1 else 0 },
             ) { i ->
-                when (val entry = list[i]) {
+                // Frequent rows draw exactly like normal ones.
+                val entry = (list[i] as? FrequentRow)?.contact ?: list[i]
+                when (entry) {
+                    FrequentHeader -> Text(
+                        stringResource(com.fancyshark.wpdialer.R.string.people_frequent),
+                        color = Metro.textAccent(accent),
+                        style = Metro.Type.Small,
+                        modifier = Modifier
+                            .then(feather.rowModifier(i))
+                            .padding(top = 10.dp, bottom = 6.dp)
+                            .semantics { heading() },
+                    )
                     is String -> {
                         Box(
                             Modifier

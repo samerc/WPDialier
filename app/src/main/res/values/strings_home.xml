@@ -47,4 +47,5 @@
     <string name="dialpad_paste_number">paste number</string>
     <string name="dialpad_paste_none">no phone number on the clipboard</string>
     <string name="dialpad_whatsapp_chip">chat on WhatsApp</string>
+    <string name="people_frequent">frequent</string>
 </resources>

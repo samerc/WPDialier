@@ -60,6 +60,8 @@ data class HistoryItem(
     val type: Int,
     val date: Long,
     val duration: Long = 0,
+    /** Phone account the call went through, flattened like [Sims.flatten]; null when the log has none. */
+    val phoneAccount: String? = null,
 )
 
 /** One phone number of one contact, for smart-dial matching. */
@@ -718,6 +720,8 @@ object Repo {
                     CallLog.Calls.DATE,
                     CallLog.Calls.DURATION,
                     CallLog.Calls.CACHED_LOOKUP_URI,
+                    CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,
+                    CallLog.Calls.PHONE_ACCOUNT_ID,
                 ),
                 args,
                 null,
@@ -730,6 +734,11 @@ object Repo {
                         type = c.getInt(3),
                         date = c.getLong(4),
                         duration = c.getLong(5),
+                        phoneAccount = run {
+                            val component = c.getString(7)
+                            val accountId = c.getString(8)
+                            if (component != null && accountId != null) "$component/$accountId" else null
+                        },
                     )
                     lookupUris += c.getString(6)
                 }

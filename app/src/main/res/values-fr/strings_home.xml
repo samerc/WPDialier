@@ -45,4 +45,5 @@
     <string name="dialpad_paste_number">coller le numéro</string>
     <string name="dialpad_paste_none">aucun numéro dans le presse-papiers</string>
     <string name="dialpad_whatsapp_chip">discuter sur WhatsApp</string>
+    <string name="people_frequent">fréquents</string>
 </resources>

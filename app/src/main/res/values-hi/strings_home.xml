@@ -45,4 +45,5 @@
     <string name="dialpad_paste_number">नंबर पेस्ट करें</string>
     <string name="dialpad_paste_none">क्लिपबोर्ड में कोई नंबर नहीं</string>
     <string name="dialpad_whatsapp_chip">WhatsApp पर चैट करें</string>
+    <string name="people_frequent">अक्सर संपर्क</string>
 </resources>

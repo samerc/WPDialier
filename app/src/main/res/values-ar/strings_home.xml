@@ -45,4 +45,5 @@
     <string name="dialpad_paste_number">لصق الرقم</string>
     <string name="dialpad_paste_none">لا يوجد رقم هاتف في الحافظة</string>
     <string name="dialpad_whatsapp_chip">المحادثة عبر واتساب</string>
+    <string name="people_frequent">الأكثر اتصالاً</string>
 </resources>
