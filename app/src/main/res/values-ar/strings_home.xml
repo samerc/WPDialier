@@ -46,4 +46,6 @@
     <string name="dialpad_paste_none">لا يوجد رقم هاتف في الحافظة</string>
     <string name="dialpad_whatsapp_chip">المحادثة عبر واتساب</string>
     <string name="people_frequent">الأكثر اتصالاً</string>
+    <string name="search_no_results">لا توجد نتائج</string>
+    <string name="search_no_results_hint">لا يوجد ما يطابق «%1$s» في جهات اتصالك أو مكالماتك الأخيرة</string>
 </resources>

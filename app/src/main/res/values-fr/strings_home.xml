@@ -46,4 +46,6 @@
     <string name="dialpad_paste_none">aucun numéro dans le presse-papiers</string>
     <string name="dialpad_whatsapp_chip">discuter sur WhatsApp</string>
     <string name="people_frequent">fréquents</string>
+    <string name="search_no_results">aucun résultat</string>
+    <string name="search_no_results_hint">rien ne correspond à « %1$s » dans vos contacts ou vos appels récents</string>
 </resources>

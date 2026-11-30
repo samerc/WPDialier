@@ -28,6 +28,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import com.fancyshark.wpdialer.data.ContactItem
 import com.fancyshark.wpdialer.ui.ContactTile
 import com.fancyshark.wpdialer.ui.Metro
+import com.fancyshark.wpdialer.ui.MetroEmptyState
 
 @Composable
 fun SearchScreen(
@@ -51,11 +55,14 @@ fun SearchScreen(
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
     val context = androidx.compose.ui.platform.LocalContext.current
-    val numberIds by androidx.compose.runtime.produceState(emptySet<Long>(), query) {
-        value = if (query.count { it.isDigit() } >= 3) {
+    // Paired with the query it answers: until they agree, the number lookup
+    // is still running and "no results" must not show yet.
+    val numberMatch by androidx.compose.runtime.produceState("" to emptySet<Long>(), query) {
+        value = query to if (query.count { it.isDigit() } >= 3) {
             com.fancyshark.wpdialer.data.Repo.contactIdsByNumber(context, query)
         } else emptySet()
     }
+    val numberIds = numberMatch.second
     val results = remember(query, contacts, numberIds) {
         if (query.isBlank()) emptyList()
         else contacts.filter {
@@ -71,6 +78,7 @@ fun SearchScreen(
     val searchBox: @Composable () -> Unit = {
         Box(
             Modifier
+                .padding(horizontal = 20.dp)
                 .fillMaxWidth()
                 .border(2.dp, Metro.Foreground)
                 .padding(horizontal = 10.dp, vertical = 10.dp),
@@ -99,8 +107,24 @@ fun SearchScreen(
     }
     val accentText = Metro.textAccent(accent)
 
+    val noResults = query.isNotBlank() && numberMatch.first == query &&
+        results.isEmpty() && callResults.isEmpty()
+
     val resultsList: @Composable (Modifier) -> Unit = { modifier ->
-        LazyColumn(modifier, reverseLayout = oneHanded) {
+        if (noResults) {
+            // One-handed: the message sits just above the search box.
+            Box(modifier, contentAlignment = if (oneHanded) Alignment.BottomStart else Alignment.TopStart) {
+                MetroEmptyState(
+                    stringResource(com.fancyshark.wpdialer.R.string.search_no_results),
+                    hint = stringResource(
+                        com.fancyshark.wpdialer.R.string.search_no_results_hint,
+                        query.trim(),
+                    ),
+                    // Announced by TalkBack when it appears.
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        } else LazyColumn(modifier.padding(horizontal = 20.dp), reverseLayout = oneHanded) {
             items(results.size, key = { "c" + results[it].id }) { i ->
                 val contact = results[i]
                 Row(
@@ -166,12 +190,13 @@ fun SearchScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+    // Padding is per element: MetroEmptyState brings its own 20dp margin.
+    Column(Modifier.fillMaxSize()) {
         Text(
             stringResource(com.fancyshark.wpdialer.R.string.search_title),
             color = Metro.Foreground,
             style = Metro.Type.AppTitle,
-            modifier = Modifier.padding(top = 18.dp, bottom = 14.dp),
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp),
         )
         if (oneHanded) {
             resultsList(Modifier.weight(1f).fillMaxWidth())
