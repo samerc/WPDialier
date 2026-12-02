@@ -977,6 +977,33 @@ fun SettingsScreen(
                 .padding(vertical = 8.dp),
         )
 
+        Text(
+            stringResource(R.string.settings_qr_scan),
+            color = Metro.Foreground,
+            style = Metro.Type.Large,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    com.fancyshark.wpdialer.data.ContactQr.scan(
+                        context,
+                        onText = { text ->
+                            backupScope.launch {
+                                val r = com.fancyshark.wpdialer.data.VCardImport.importText(context, text)
+                                android.widget.Toast.makeText(
+                                    context,
+                                    if (r.saved == 0) resources.getString(R.string.settings_qr_none)
+                                    else resources.getQuantityString(R.plurals.settings_vcard_done, r.saved, r.saved),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                        onFail = {},
+                    )
+                }
+                .padding(vertical = 8.dp),
+        )
+
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_setup_title),

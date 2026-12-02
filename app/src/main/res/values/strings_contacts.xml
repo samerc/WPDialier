@@ -95,4 +95,8 @@
     <string name="editcontact_saving">saving...</string>
     <string name="editcontact_save">save</string>
     <string name="editcontact_cancel">cancel</string>
+    <string name="contact_qr_menu">show QR code</string>
+    <string name="contact_qr_desc">QR code for %1$s</string>
+    <string name="contact_qr_hint">scan this with another phone to save the contact</string>
+    <string name="contact_qr_too_big">too much info to fit in a QR code</string>
 </resources>

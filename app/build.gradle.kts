@@ -137,6 +137,9 @@ dependencies {
     // trips the ActivityResult lint check on release builds — pin current.
     implementation("androidx.fragment:fragment:1.9.1")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // QR codes: zxing core encodes (pure Java); Google code scanner reads (no camera permission).
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 
     testImplementation("junit:junit:4.13.2")
 }

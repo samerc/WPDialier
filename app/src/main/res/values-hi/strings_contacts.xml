@@ -95,4 +95,8 @@
     <string name="editcontact_saving">सेव हो रहा है...</string>
     <string name="editcontact_save">सेव करें</string>
     <string name="editcontact_cancel">रद्द करें</string>
+    <string name="contact_qr_menu">QR कोड दिखाएँ</string>
+    <string name="contact_qr_desc">%1$s का QR कोड</string>
+    <string name="contact_qr_hint">संपर्क सहेजने के लिए इसे दूसरे फ़ोन से स्कैन करें</string>
+    <string name="contact_qr_too_big">QR कोड में समाने के लिए बहुत अधिक जानकारी है</string>
 </resources>

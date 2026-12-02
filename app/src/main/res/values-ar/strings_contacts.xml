@@ -95,4 +95,8 @@
     <string name="editcontact_saving">جارٍ الحفظ...</string>
     <string name="editcontact_save">حفظ</string>
     <string name="editcontact_cancel">إلغاء</string>
+    <string name="contact_qr_menu">عرض رمز QR</string>
+    <string name="contact_qr_desc">رمز QR لـ %1$s</string>
+    <string name="contact_qr_hint">امسحه بهاتف آخر لحفظ جهة الاتصال</string>
+    <string name="contact_qr_too_big">المعلومات أكثر من أن يتسع لها رمز QR</string>
 </resources>

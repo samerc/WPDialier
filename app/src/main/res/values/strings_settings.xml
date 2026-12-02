@@ -117,4 +117,6 @@
         <item quantity="one">%d contact imported</item>
         <item quantity="other">%d contacts imported</item>
     </plurals>
+    <string name="settings_qr_scan">scan a contact QR code</string>
+    <string name="settings_qr_none">that code isn\'t a contact</string>
 </resources>

@@ -95,4 +95,8 @@
     <string name="editcontact_saving">enregistrement...</string>
     <string name="editcontact_save">enregistrer</string>
     <string name="editcontact_cancel">annuler</string>
+    <string name="contact_qr_menu">afficher le code QR</string>
+    <string name="contact_qr_desc">Code QR de %1$s</string>
+    <string name="contact_qr_hint">scannez-le avec un autre téléphone pour enregistrer le contact</string>
+    <string name="contact_qr_too_big">trop d\'informations pour un code QR</string>
 </resources>

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.asImageBitmap
+import com.fancyshark.wpdialer.data.ContactQr
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -162,6 +165,7 @@ fun ContactDetailScreen(
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmBlock by remember { mutableStateOf(false) }
     var showGroups by remember { mutableStateOf(false) }
+    var showQr by remember { mutableStateOf(false) }
     val shareChooserTitle = stringResource(R.string.contact_share_chooser)
     val pinTileLabel = stringResource(R.string.contact_pin_to_start)
     val pinShortcutLabel = stringResource(R.string.contact_add_call_shortcut)
@@ -211,7 +215,7 @@ fun ContactDetailScreen(
     val unlinkFailedMsg = stringResource(R.string.acc_unlink_failed)
     val workingLabel = stringResource(R.string.acc_working)
 
-    val bodyOverlayOpen = appChooser != null || showSimChooser || fieldsOf != null || showGroups
+    val bodyOverlayOpen = appChooser != null || showSimChooser || fieldsOf != null || showGroups || showQr
     val anyOverlay = bodyOverlayOpen || confirmDelete || confirmDeleteCall != null ||
         confirmDeleteRaw != null || confirmRemoveSpeed != null || confirmBlock || busy != null
     Box(Modifier.fillMaxSize()) {
@@ -315,6 +319,9 @@ fun ContactDetailScreen(
                 ),
                 menu = buildList {
                     add(resources.getString(R.string.groups_menu) to { showGroups = true })
+                    if (d.phones.isNotEmpty() || d.emails.isNotEmpty()) {
+                        add(resources.getString(R.string.contact_qr_menu) to { showQr = true })
+                    }
                     // WP "pin to Start": a live contact tile on the home screen.
                     d.lookupKey?.let { key ->
                         add(
@@ -343,6 +350,30 @@ fun ContactDetailScreen(
                     }
                 },
             )
+        }
+
+        if (showQr) {
+            val qr = remember(d.id, d.name) {
+                ContactQr.bitmap(
+                    ContactQr.vcard(d.name, d.phones.map { it.number }, d.emails.map { it.address }, d.organization),
+                )
+            }
+            MetroDialog(onDismiss = { showQr = false }) {
+                Text(d.name, color = Metro.Foreground, style = Metro.Type.Large, fontWeight = FontWeight.Light)
+                Spacer(Modifier.height(14.dp))
+                if (qr != null) {
+                    androidx.compose.foundation.Image(
+                        qr.asImageBitmap(),
+                        contentDescription = stringResource(R.string.contact_qr_desc, d.name),
+                        filterQuality = androidx.compose.ui.graphics.FilterQuality.None,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(stringResource(R.string.contact_qr_hint), color = Metro.Subtle, style = Metro.Type.Small)
+                } else {
+                    Text(stringResource(R.string.contact_qr_too_big), color = Metro.Subtle, style = Metro.Type.Small)
+                }
+            }
         }
 
         if (showGroups) {

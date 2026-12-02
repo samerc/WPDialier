@@ -118,4 +118,6 @@
         <item quantity="many">%d contacts importés</item>
         <item quantity="other">%d contacts importés</item>
     </plurals>
+    <string name="settings_qr_scan">scanner un code QR de contact</string>
+    <string name="settings_qr_none">ce code n\'est pas un contact</string>
 </resources>

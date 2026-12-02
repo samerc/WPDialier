@@ -121,4 +121,6 @@
         <item quantity="many">تم استيراد %d جهة اتصال</item>
         <item quantity="other">تم استيراد %d جهة اتصال</item>
     </plurals>
+    <string name="settings_qr_scan">مسح رمز QR لجهة اتصال</string>
+    <string name="settings_qr_none">هذا الرمز ليس جهة اتصال</string>
 </resources>

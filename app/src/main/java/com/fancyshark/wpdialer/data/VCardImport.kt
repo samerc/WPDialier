@@ -235,6 +235,11 @@ object VCardImport {
         val text = runCatching {
             context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
         }.getOrNull() ?: return@withContext Outcome(0, 0)
+        importText(context, text)
+    }
+
+    /** Creates a contact for every card in [text]. */
+    suspend fun importText(context: Context, text: String): Outcome = withContext(Dispatchers.IO) {
         val cards = parse(text)
         if (cards.isEmpty()) return@withContext Outcome(0, 0)
         val accounts = ContactEditor.listAccounts(context)
