@@ -102,4 +102,13 @@
     <!-- QOL batch 2 -->
     <string name="settings_vibrate_answer_title">Vibrer à la réponse</string>
     <string name="settings_vibrate_answer_hint">une courte vibration quand votre correspondant décroche un appel sortant, pour remettre le téléphone à l\'oreille</string>
+    <string name="settings_block_countries_title">Bloquer des pays</string>
+    <string name="settings_block_countries_hint">les appels de ces pays sont rejetés, sauf si l\'appelant est enregistré dans vos contacts. Votre propre pays ne peut pas être bloqué.</string>
+    <string name="settings_block_country_add">ajouter un pays</string>
+    <string name="settings_block_country_remove">retirer</string>
+    <string name="settings_block_country_pick_title">BLOQUER UN PAYS</string>
+    <string name="settings_block_country_confirm_title">Bloquer les appels de : %1$s ?</string>
+    <string name="settings_block_country_confirm_message">Les appels de numéros de ce pays seront rejetés, sauf si l\'appelant est enregistré dans vos contacts. Vous pouvez le retirer à tout moment.</string>
+    <string name="settings_birthday_title">Notifications d\'anniversaire</string>
+    <string name="settings_birthday_hint">une notification à 9 h le jour de l\'anniversaire d\'un contact, avec des boutons appeler et SMS</string>
 </resources>

@@ -164,6 +164,11 @@
             </intent-filter>
         </receiver>
 
+        <!-- Daily birthday check: only our own alarm PendingIntent reaches it. -->
+        <receiver
+            android:name=".call.BirthdayReceiver"
+            android:exported="false" />
+
         <!-- Call screening. Telecom binds the default dialer's screening
              service for incoming calls; only it holds BIND_SCREENING_SERVICE. -->
         <service

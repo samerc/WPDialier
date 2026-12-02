@@ -48,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.fancyshark.wpdialer.ui.ContactTile
 import com.fancyshark.wpdialer.ui.Haptics
 import com.fancyshark.wpdialer.ui.Metro
@@ -197,6 +198,24 @@ fun DialpadScreen(
         }
     }
 
+    // Redial: the call key on an EMPTY pad fills in the last number dialed
+    // (the usual dialer behavior); a second press calls it. The lookup runs
+    // when pressed, and the result is dropped if the user typed meanwhile.
+    val redialScope = androidx.compose.runtime.rememberCoroutineScope()
+    val noRedialText = stringResource(com.fancyshark.wpdialer.R.string.dialpad_redial_none)
+    fun redial() {
+        redialScope.launch {
+            val last = com.fancyshark.wpdialer.data.Repo.lastDialed(context)
+            when {
+                last == null -> com.fancyshark.wpdialer.ui.MetroToast.show(noRedialText)
+                number.isEmpty() -> {
+                    Haptics.tick(context)
+                    number = last
+                }
+            }
+        }
+    }
+
     androidx.compose.runtime.LaunchedEffect(Unit) {
         DialpadBus.events.collect { event ->
             when (event) {
@@ -206,6 +225,8 @@ fun DialpadScreen(
                     // dialpad after the call should start fresh.
                     val n = number
                     onCall(n) { if (number == n) number = "" }
+                } else {
+                    redial()
                 }
                 else -> {
                     beep(event)
@@ -514,6 +535,8 @@ fun DialpadScreen(
                     val n = number
                     // Cleared only if the pad still shows what was dialed.
                     onCall(n) { if (number == n) number = "" }
+                } else {
+                    redial()
                 }
             }
             SaveTile(accent, height = keyHeight, modifier = Modifier.weight(1f)) {

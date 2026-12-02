@@ -29,4 +29,11 @@
 
     <!-- SearchScreen.kt -->
     <string name="search_history_header">historique</string>
+    <string name="notif_channel_birthdays">Anniversaires</string>
+    <string name="notif_birthday_title">%1$s fête son anniversaire aujourd\'hui</string>
+    <string name="notif_birthday_text">envoyez-lui un message</string>
+    <string name="notif_birthday_text_age">a %1$d ans aujourd\'hui — envoyez un message</string>
+    <string name="notif_birthday_call">appeler</string>
+    <string name="notif_birthday_message">SMS</string>
+    <string name="notif_birthday_many">%1$d anniversaires aujourd\'hui</string>
 </resources>

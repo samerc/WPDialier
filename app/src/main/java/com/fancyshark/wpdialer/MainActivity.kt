@@ -263,6 +263,8 @@ class MainActivity : ComponentActivity() {
         const val ACTION_SHORTCUT_CALL = "com.fancyshark.wpdialer.SHORTCUT_CALL"
         const val ACTION_OPEN_CONTACT = "com.fancyshark.wpdialer.OPEN_CONTACT"
         const val EXTRA_SHORTCUT_ID = "com.fancyshark.wpdialer.SHORTCUT_ID"
+        // A birthday notification's call action clears its own notification.
+        const val EXTRA_CANCEL_BIRTHDAY_TAG = "com.fancyshark.wpdialer.CANCEL_BIRTHDAY_TAG"
         val SHORTCUT_LAUNCHER: String =
             MainActivity::class.java.name.substringBeforeLast('.') + ".ShortcutLauncher"
 
@@ -330,6 +332,8 @@ class MainActivity : ComponentActivity() {
         Metro.light = com.fancyshark.wpdialer.data.AppPrefs.isLight(this)
         com.fancyshark.wpdialer.data.CallNotes.init(this)
         com.fancyshark.wpdialer.data.Reminders.init(this)
+        // Safety net for the daily birthday alarm (no-op while the feature is off).
+        com.fancyshark.wpdialer.data.Birthdays.ensureArmed(this)
 
         permissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestMultiplePermissions(),
@@ -524,6 +528,12 @@ class MainActivity : ComponentActivity() {
                 if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
                 val number = intent.data?.takeIf { it.scheme == "tel" }?.schemeSpecificPart
                 if (number.isNullOrBlank()) return
+                intent.getStringExtra(EXTRA_CANCEL_BIRTHDAY_TAG)?.let { tag ->
+                    runCatching {
+                        getSystemService(android.app.NotificationManager::class.java)
+                            ?.cancel(tag, com.fancyshark.wpdialer.call.BirthdayReceiver.NOTIFICATION_ID)
+                    }
+                }
                 intent.getStringExtra(EXTRA_SHORTCUT_ID)?.let { id ->
                     runCatching {
                         androidx.core.content.pm.ShortcutManagerCompat.reportShortcutUsed(this, id)

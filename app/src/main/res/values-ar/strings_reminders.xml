@@ -29,4 +29,11 @@
 
     <!-- SearchScreen.kt -->
     <string name="search_history_header">السجل</string>
+    <string name="notif_channel_birthdays">أعياد الميلاد</string>
+    <string name="notif_birthday_title">%1$s يحتفل بعيد ميلاده اليوم</string>
+    <string name="notif_birthday_text">أرسل له تهنئة</string>
+    <string name="notif_birthday_text_age">يبلغ %1$d اليوم — أرسل تهنئة</string>
+    <string name="notif_birthday_call">اتصال</string>
+    <string name="notif_birthday_message">رسالة</string>
+    <string name="notif_birthday_many">%1$d أعياد ميلاد اليوم</string>
 </resources>

@@ -26,7 +26,18 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED -> Reminders.rearmAll(app)
+            Intent.ACTION_BOOT_COMPLETED -> {
+                Reminders.rearmAll(app)
+                // Alarms don't survive a reboot; a missed 09:00 posts now.
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        runCatching { com.fancyshark.wpdialer.data.Birthdays.runCheckIfDue(app) }
+                    } finally {
+                        pending.finish()
+                    }
+                }
+            }
             Reminders.ACTION_FIRE -> {
                 val id = intent.getLongExtra(Reminders.EXTRA_ID, -1L)
                 // Cancelled from the history strip after the alarm was

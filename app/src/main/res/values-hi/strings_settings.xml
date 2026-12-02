@@ -102,4 +102,13 @@
     <!-- QOL batch 2 -->
     <string name="settings_vibrate_answer_title">जवाब मिलने पर कंपन</string>
     <string name="settings_vibrate_answer_hint">जब सामने वाला आपकी आउटगोइंग कॉल उठाए तो हल्का कंपन, ताकि आप फ़ोन कान के पास ला सकें</string>
+    <string name="settings_block_countries_title">देश ब्लॉक करें</string>
+    <string name="settings_block_countries_hint">इन देशों से आने वाली कॉल रिजेक्ट होंगी, जब तक कॉल करने वाला आपके कॉन्टैक्ट में सेव न हो। आपका अपना देश ब्लॉक नहीं हो सकता।</string>
+    <string name="settings_block_country_add">देश जोड़ें</string>
+    <string name="settings_block_country_remove">हटाएँ</string>
+    <string name="settings_block_country_pick_title">देश ब्लॉक करें</string>
+    <string name="settings_block_country_confirm_title">%1$s से आने वाली कॉल ब्लॉक करें?</string>
+    <string name="settings_block_country_confirm_message">वहाँ के नंबरों से आने वाली कॉल रिजेक्ट होंगी, जब तक कॉल करने वाला आपके कॉन्टैक्ट में सेव न हो। आप इसे कभी भी हटा सकते हैं।</string>
+    <string name="settings_birthday_title">जन्मदिन सूचनाएँ</string>
+    <string name="settings_birthday_hint">संपर्क के जन्मदिन पर सुबह 9:00 बजे सूचना, कॉल और संदेश बटन के साथ</string>
 </resources>

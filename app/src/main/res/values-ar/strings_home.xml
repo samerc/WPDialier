@@ -48,4 +48,5 @@
     <string name="people_frequent">الأكثر اتصالاً</string>
     <string name="search_no_results">لا توجد نتائج</string>
     <string name="search_no_results_hint">لا يوجد ما يطابق «%1$s» في جهات اتصالك أو مكالماتك الأخيرة</string>
+    <string name="dialpad_redial_none">لا توجد مكالمات لإعادة الاتصال</string>
 </resources>

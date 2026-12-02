@@ -30,7 +30,8 @@ object SettingsBackup {
 
     // Per-install bookkeeping: restoring these would skip the setup wizard
     // (and its role grant) or replay/suppress what's-new on another device.
-    private val SKIP_KEYS = setOf("setup_done", "wizard_seen", "whats_new_seen")
+    // birthday_last_notified: a restored date would suppress today's birthdays.
+    private val SKIP_KEYS = setOf("setup_done", "wizard_seen", "whats_new_seen", "birthday_last_notified")
 
     // PhoneAccountHandles flatten a device-specific component + subscription
     // id — on another phone (or after a SIM swap) they'd route nowhere.
@@ -61,6 +62,8 @@ object SettingsBackup {
         "reach_gesture" to "b",
         "history_missed_only" to "b",
         "vibrate_on_answer" to "b",
+        "birthday_reminders" to "b",
+        "blocked_regions" to "s",
         "tiles_animate" to "b",
         "tiles_transparent" to "b",
         "dup_dismissed" to "s",

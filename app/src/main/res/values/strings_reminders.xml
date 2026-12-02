@@ -29,4 +29,11 @@
 
     <!-- SearchScreen.kt -->
     <string name="search_history_header">history</string>
+    <string name="notif_channel_birthdays">Birthdays</string>
+    <string name="notif_birthday_title">%1$s has a birthday today</string>
+    <string name="notif_birthday_text">send them a wish</string>
+    <string name="notif_birthday_text_age">turns %1$d today — send a wish</string>
+    <string name="notif_birthday_call">call</string>
+    <string name="notif_birthday_message">text</string>
+    <string name="notif_birthday_many">%1$d birthdays today</string>
 </resources>

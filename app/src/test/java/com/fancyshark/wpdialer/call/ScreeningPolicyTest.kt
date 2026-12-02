@@ -102,6 +102,32 @@ class ScreeningPolicyTest {
     }
 
     @Test
+    fun blockedCountryRejectsOnlyCallersKnownNotToBeContacts() {
+        val s = ScreeningSettings(blockedRegions = setOf("GB"))
+        fun d(region: String?, known: Boolean?) =
+            ScreeningPolicy.decide(s, IN, "+442071234567", ALLOWED, NOT_VERIFIED, region) { known }
+        assertEquals(ScreeningVerdict.REJECT, d("GB", known = false))
+        // A saved contact abroad still rings; a failed lookup allows.
+        assertEquals(ScreeningVerdict.ALLOW, d("GB", known = true))
+        assertEquals(ScreeningVerdict.ALLOW, d("GB", known = null))
+        // Another country, or no region at all, is untouched.
+        assertEquals(ScreeningVerdict.ALLOW, d("FR", known = false))
+        assertEquals(ScreeningVerdict.ALLOW, d(null, known = false))
+    }
+
+    @Test
+    fun blockedCountryAloneCountsAsScreeningAndAsksOncePerCall() {
+        val s = ScreeningSettings(blockedRegions = setOf("GB"), silenceUnknown = true)
+        assertTrue(ScreeningSettings(blockedRegions = setOf("GB")).any)
+        var asked = 0
+        ScreeningPolicy.decide(s, IN, "+442071234567", ALLOWED, NOT_VERIFIED, "FR") {
+            asked++
+            true
+        }
+        assertEquals(1, asked)
+    }
+
+    @Test
     fun lookupSkippedWhenNotSilencing() {
         var asked = false
         ScreeningPolicy.decide(ScreeningSettings(blockHidden = true), IN, "5551234", ALLOWED, NOT_VERIFIED) {

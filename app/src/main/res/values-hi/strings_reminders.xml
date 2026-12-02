@@ -29,4 +29,11 @@
 
     <!-- SearchScreen.kt -->
     <string name="search_history_header">इतिहास</string>
+    <string name="notif_channel_birthdays">जन्मदिन</string>
+    <string name="notif_birthday_title">आज %1$s का जन्मदिन है</string>
+    <string name="notif_birthday_text">शुभकामना भेजें</string>
+    <string name="notif_birthday_text_age">आज %1$d साल के हो गए — शुभकामना भेजें</string>
+    <string name="notif_birthday_call">कॉल</string>
+    <string name="notif_birthday_message">संदेश</string>
+    <string name="notif_birthday_many">आज %1$d जन्मदिन</string>
 </resources>

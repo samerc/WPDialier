@@ -347,7 +347,7 @@ object ProfileFacts {
             compareBy<UpcomingDate> { it.daysUntil }.thenBy { if (it.type == EVENT_BIRTHDAY) 0 else 1 },
         )
 
-    private fun occurrence(year: Int, month: Int, day: Int): LocalDate =
+    internal fun occurrence(year: Int, month: Int, day: Int): LocalDate =
         if (month == 2 && day == 29 && !java.time.Year.isLeap(year.toLong())) {
             LocalDate.of(year, 2, 28)
         } else {

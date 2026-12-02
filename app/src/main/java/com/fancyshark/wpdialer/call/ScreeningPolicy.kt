@@ -9,8 +9,10 @@ data class ScreeningSettings(
     val blockHidden: Boolean = false,
     val silenceUnknown: Boolean = false,
     val blockSpoofed: Boolean = false,
+    /** ISO region codes whose callers are rejected (saved contacts still ring). */
+    val blockedRegions: Set<String> = emptySet(),
 ) {
-    val any: Boolean get() = blockHidden || silenceUnknown || blockSpoofed
+    val any: Boolean get() = blockHidden || silenceUnknown || blockSpoofed || blockedRegions.isNotEmpty()
 }
 
 enum class ScreeningVerdict { ALLOW, SILENCE, REJECT }
@@ -29,9 +31,11 @@ object ScreeningPolicy {
             presentation == TelecomManager.PRESENTATION_UNKNOWN
 
     /**
-     * [isKnown] is only consulted when "silence unknown" is on (it costs a
-     * provider query); it returns null when the lookup failed or timed out,
-     * which allows the call to ring normally.
+     * [isKnown] is only consulted when "silence unknown" is on or the caller
+     * is from a blocked [region] (it costs a provider query); it returns null
+     * when the lookup failed or timed out, which allows the call to ring
+     * normally. [region] is the caller's foreign region, resolved by the
+     * caller of this function (never the user's own country).
      */
     fun decide(
         settings: ScreeningSettings,
@@ -39,6 +43,7 @@ object ScreeningPolicy {
         number: String?,
         presentation: Int,
         verificationStatus: Int,
+        region: String? = null,
         isKnown: () -> Boolean?,
     ): ScreeningVerdict {
         // Outgoing (and unknown-direction) calls are never screened.
@@ -46,16 +51,23 @@ object ScreeningPolicy {
             return ScreeningVerdict.ALLOW
         }
         val hidden = isHidden(number, presentation)
+        // Asked at most once, and only when a rule needs it.
+        val known: Boolean? by lazy(LazyThreadSafetyMode.NONE) { runCatching(isKnown).getOrNull() }
         if (settings.blockHidden && hidden) return ScreeningVerdict.REJECT
         if (settings.blockSpoofed &&
             verificationStatus == Connection.VERIFICATION_STATUS_FAILED
         ) {
             return ScreeningVerdict.REJECT
         }
+        // A blocked country rejects only callers KNOWN not to be saved
+        // contacts: a friend abroad still rings, and a failed lookup allows.
+        if (region != null && region in settings.blockedRegions && !hidden && known == false) {
+            return ScreeningVerdict.REJECT
+        }
         if (settings.silenceUnknown) {
             // A withheld number can't be in the contacts — no lookup needed.
             if (hidden) return ScreeningVerdict.SILENCE
-            return when (runCatching(isKnown).getOrNull()) {
+            return when (known) {
                 false -> ScreeningVerdict.SILENCE
                 else -> ScreeningVerdict.ALLOW
             }

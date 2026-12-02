@@ -102,4 +102,13 @@
     <!-- QOL batch 2 -->
     <string name="settings_vibrate_answer_title">Vibrate when answered</string>
     <string name="settings_vibrate_answer_hint">a short buzz when the other person picks up an outgoing call, so you can bring the phone back to your ear</string>
+    <string name="settings_block_countries_title">Block countries</string>
+    <string name="settings_block_countries_hint">calls from these countries are rejected, unless the caller is saved in your contacts. Your own country can\'t be blocked.</string>
+    <string name="settings_block_country_add">add a country</string>
+    <string name="settings_block_country_remove">remove</string>
+    <string name="settings_block_country_pick_title">BLOCK A COUNTRY</string>
+    <string name="settings_block_country_confirm_title">Block calls from %1$s?</string>
+    <string name="settings_block_country_confirm_message">Calls from numbers there will be rejected, unless the caller is saved in your contacts. You can remove this any time.</string>
+    <string name="settings_birthday_title">Birthday notifications</string>
+    <string name="settings_birthday_hint">a notification at 9:00 on the day of a contact\'s birthday, with call and text buttons</string>
 </resources>

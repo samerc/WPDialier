@@ -100,6 +100,31 @@ object Repo {
         }
 
     /** All contact phone numbers, deduped, for T9 smart dial. */
+    /**
+     * The number of the newest outgoing call, or null (no outgoing calls, or
+     * the call log can't be read). Behind the dialpad's "redial".
+     */
+    suspend fun lastDialed(context: Context): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val uri = CallLog.Calls.CONTENT_URI.buildUpon()
+                .appendQueryParameter(CallLog.Calls.LIMIT_PARAM_KEY, "20")
+                .build()
+            context.contentResolver.query(
+                uri,
+                arrayOf(CallLog.Calls.NUMBER),
+                "${CallLog.Calls.TYPE} = ${CallLog.Calls.OUTGOING_TYPE}",
+                null,
+                "${CallLog.Calls.DATE} DESC",
+            )?.use { c ->
+                // Newest first; skip rows with no number (e.g. withheld).
+                while (c.moveToNext()) {
+                    c.getString(0)?.takeIf { it.isNotBlank() }?.let { return@use it }
+                }
+                null
+            }
+        }.getOrNull()
+    }
+
     suspend fun loadDialEntries(context: Context): List<DialEntry> = withContext(Dispatchers.IO) {
         val out = mutableListOf<DialEntry>()
         runCatching {

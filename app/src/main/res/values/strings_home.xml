@@ -50,4 +50,5 @@
     <string name="people_frequent">frequent</string>
     <string name="search_no_results">no results</string>
     <string name="search_no_results_hint">nothing matches “%1$s” in your contacts or recent calls</string>
+    <string name="dialpad_redial_none">no calls to redial yet</string>
 </resources>

@@ -49,6 +49,10 @@ object AppPrefs {
     private val _screenSpoofed = MutableStateFlow(false)
     val screenSpoofed: StateFlow<Boolean> = _screenSpoofed
 
+    /** ISO region codes whose callers the screening service rejects. */
+    private val _blockedRegions = MutableStateFlow<Set<String>>(emptySet())
+    val blockedRegions: StateFlow<Set<String>> = _blockedRegions
+
     private val _tilt = MutableStateFlow(true)
     val tilt: StateFlow<Boolean> = _tilt
 
@@ -67,6 +71,10 @@ object AppPrefs {
     /** History shows only missed calls; kept across launches (QOL). */
     private val _missedOnly = MutableStateFlow(false)
     val missedOnly: StateFlow<Boolean> = _missedOnly
+
+    /** Daily 09:00 notification for contacts' birthdays (default off). */
+    private val _birthdayReminders = MutableStateFlow(false)
+    val birthdayReminders: StateFlow<Boolean> = _birthdayReminders
 
     /** Short double buzz when the far end answers an outgoing call (default off). */
     private val _vibrateOnAnswer = MutableStateFlow(false)
@@ -123,12 +131,14 @@ object AppPrefs {
         _screenHidden.value = p.bool(KEY_SCREEN_HIDDEN, false)
         _screenUnknown.value = p.bool(KEY_SCREEN_UNKNOWN, false)
         _screenSpoofed.value = p.bool(KEY_SCREEN_SPOOFED, false)
+        _blockedRegions.value = decodeRegions(p.str(KEY_BLOCKED_REGIONS))
         _tilt.value = p.bool("tilt", true)
         _relativeTimes.value = p.bool("relative_times", false)
         _oneHandedLists.value = p.bool("one_handed_lists", false)
         _reachGesture.value = p.bool("reach_gesture", false)
         _missedOnly.value = p.bool(KEY_MISSED_ONLY, false)
         _vibrateOnAnswer.value = p.bool(KEY_VIBRATE_ANSWER, false)
+        _birthdayReminders.value = p.bool(KEY_BIRTHDAYS, false)
         _animateTiles.value = p.bool(KEY_TILES_ANIMATE, true)
         _transparentTiles.value = p.bool(KEY_TILES_TRANSPARENT, false)
         _setupDone.value = p.bool("setup_done", false)
@@ -170,6 +180,22 @@ object AppPrefs {
 
     const val KEY_MISSED_ONLY = "history_missed_only"
     const val KEY_VIBRATE_ANSWER = "vibrate_on_answer"
+    const val KEY_BIRTHDAYS = "birthday_reminders"
+
+    fun setBirthdayReminders(context: Context, on: Boolean) {
+        _birthdayReminders.value = on
+        prefs(context).edit().putBoolean(KEY_BIRTHDAYS, on).commit()
+        if (on) {
+            Birthdays.ensureArmed(context)
+        } else {
+            Birthdays.disarm(context)
+            Birthdays.cancelAll(context)
+        }
+    }
+
+    /** Fresh read for the alarm receiver, where [init] may not have run. */
+    fun birthdayRemindersNow(context: Context): Boolean =
+        prefs(context).bool(KEY_BIRTHDAYS, false)
 
     fun setVibrateOnAnswer(context: Context, on: Boolean) {
         _vibrateOnAnswer.value = on
@@ -293,6 +319,25 @@ object AppPrefs {
     const val KEY_SCREEN_HIDDEN = "screen_hidden"
     const val KEY_SCREEN_UNKNOWN = "screen_unknown"
     const val KEY_SCREEN_SPOOFED = "screen_spoofed"
+    const val KEY_BLOCKED_REGIONS = "blocked_regions"
+
+    private fun decodeRegions(flat: String?): Set<String> =
+        flat?.split(SEPARATOR)?.map { it.trim().uppercase() }?.filter { it.length == 2 }?.toSet()
+            ?: emptySet()
+
+    fun addBlockedRegion(context: Context, code: String) =
+        setBlockedRegions(context, _blockedRegions.value + code.uppercase())
+
+    fun removeBlockedRegion(context: Context, code: String) =
+        setBlockedRegions(context, _blockedRegions.value - code.uppercase())
+
+    private fun setBlockedRegions(context: Context, set: Set<String>) {
+        _blockedRegions.value = set
+        prefs(context).edit().apply {
+            if (set.isEmpty()) remove(KEY_BLOCKED_REGIONS)
+            else putString(KEY_BLOCKED_REGIONS, set.sorted().joinToString(SEPARATOR))
+        }.apply()
+    }
 
     fun setScreenHidden(context: Context, on: Boolean) {
         _screenHidden.value = on
@@ -316,6 +361,7 @@ object AppPrefs {
             blockHidden = p.bool(KEY_SCREEN_HIDDEN, false),
             silenceUnknown = p.bool(KEY_SCREEN_UNKNOWN, false),
             blockSpoofed = p.bool(KEY_SCREEN_SPOOFED, false),
+            blockedRegions = decodeRegions(p.str(KEY_BLOCKED_REGIONS)),
         )
     }
 

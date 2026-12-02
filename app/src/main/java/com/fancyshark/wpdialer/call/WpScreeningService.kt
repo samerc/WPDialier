@@ -59,12 +59,21 @@ class WpScreeningService : CallScreeningService() {
         } else {
             android.telecom.Connection.VERIFICATION_STATUS_NOT_VERIFIED
         }
-        // Everything but "silence unknown" decides without I/O.
+        // The caller's foreign region, when its country is blocked. Never the
+        // user's own country, and nothing for withheld / unparseable numbers.
+        val blockedRegion = if (settings.blockedRegions.isEmpty() || number.isNullOrBlank()) {
+            null
+        } else {
+            com.fancyshark.wpdialer.data.Countries.foreignRegionOf(
+                number, com.fancyshark.wpdialer.data.Countries.defaultRegionCode(this),
+            )?.takeIf { it in settings.blockedRegions }
+        }
+        // Everything but the contact-lookup rules decides without I/O.
         val quick = ScreeningPolicy.decide(
-            settings.copy(silenceUnknown = false), direction, number, presentation,
-            verification,
+            settings.copy(silenceUnknown = false, blockedRegions = emptySet()), direction, number,
+            presentation, verification,
         ) { null }
-        if (quick != ScreeningVerdict.ALLOW || !settings.silenceUnknown) {
+        if (quick != ScreeningVerdict.ALLOW || !(settings.silenceUnknown || blockedRegion != null)) {
             answer(quick)
             return
         }
@@ -84,7 +93,7 @@ class WpScreeningService : CallScreeningService() {
             val known = withTimeoutOrNull(LOOKUP_DEADLINE_MS) { lookup.await() }
             val verdict = runCatching {
                 ScreeningPolicy.decide(
-                    settings, direction, number, presentation, verification,
+                    settings, direction, number, presentation, verification, blockedRegion,
                 ) { known }
             }.getOrDefault(ScreeningVerdict.ALLOW)
             answer(verdict)

@@ -54,6 +54,16 @@ object Countries {
     }
 
     /**
+     * The country [number] belongs to, unless that is [home] (national forms
+     * parse into the home region, so it can't tell a local caller from a
+     * blocked one) or the number is invalid / has no region.
+     */
+    fun foreignRegionOf(number: String, home: String): String? = runCatching {
+        val util = PhoneNumberUtil.getInstance()
+        util.getRegionCodeForNumber(util.parse(number, home))
+    }.getOrNull()?.takeIf { it != "ZZ" && it != home }
+
+    /**
      * Strict E.164 ("+9613039056") when [number] parses to a valid number
      * (national forms resolve via [regionCode]); null otherwise — unlike
      * [toInternational], never echoes the input back.

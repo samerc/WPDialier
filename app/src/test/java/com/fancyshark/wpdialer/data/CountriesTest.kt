@@ -25,6 +25,17 @@ class CountriesTest {
     }
 
     @Test
+    fun foreignRegionIgnoresTheHomeCountry() {
+        assertEquals("GB", Countries.foreignRegionOf("+44 20 7123 4567", "US"))
+        // National numbers parse into home — never "foreign".
+        assertNull(Countries.foreignRegionOf("(212) 555-1234", "US"))
+        assertNull(Countries.foreignRegionOf("+1 212 555 1234", "US"))
+        assertNull(Countries.foreignRegionOf("garbage", "US"))
+        // +1 is shared: a Canadian number is CA, not US, so blocking JM can't hit it.
+        assertEquals("CA", Countries.foreignRegionOf("+1 416 967 1111", "LB"))
+    }
+
+    @Test
     fun toInternationalEchoesUnparseableInput() {
         assertEquals("123", Countries.toInternational("123", "US"))
         assertEquals("+12125551234", Countries.toInternational("2125551234", "US"))

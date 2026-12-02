@@ -194,9 +194,21 @@ fun SettingsScreen(
     fun langSelected(tag: String): Boolean =
         if (tag.isEmpty()) currentLangTag.isEmpty() else currentLangTag.startsWith(tag)
     val replies by AppPrefs.rejectMessages.collectAsState()
+    // Country blocking: the picker, then a confirm before the block is added.
+    val blockedRegions by AppPrefs.blockedRegions.collectAsState()
+    val allRegions = androidx.compose.runtime.remember {
+        com.fancyshark.wpdialer.data.Countries.all()
+    }
+    var showBlockCountryPicker by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    var pendingBlockRegion by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<com.fancyshark.wpdialer.data.Region?>(null)
+    }
 
     val overlayOpen = showLanguagePicker || showRepliesEditor || pendingRestore != null ||
-        confirmDeleteReply != null || confirmUnblock != null
+        confirmDeleteReply != null || confirmUnblock != null || showBlockCountryPicker ||
+        pendingBlockRegion != null
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
@@ -303,6 +315,29 @@ fun SettingsScreen(
         }
         Text(
             stringResource(R.string.settings_vibrate_answer_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
+        val birthdays by AppPrefs.birthdayReminders.collectAsState()
+        // Android 13+: the notification only shows once the permission is held.
+        val notificationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+        ) {}
+        WpToggleRow(stringResource(R.string.settings_birthday_title), birthdays, accent.color) { on ->
+            AppPrefs.setBirthdayReminders(context, on)
+            if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        Text(
+            stringResource(R.string.settings_birthday_hint),
             color = Metro.Subtle,
             style = Metro.Type.Small,
             fontWeight = FontWeight.Light,
@@ -677,6 +712,54 @@ fun SettingsScreen(
             fontWeight = FontWeight.Light,
             modifier = Modifier.padding(top = 6.dp),
         )
+        Spacer(Modifier.height(20.dp))
+        Text(
+            stringResource(R.string.settings_block_countries_title),
+            color = accentText,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
+        )
+        Text(
+            stringResource(R.string.settings_block_countries_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+        )
+        blockedRegions.sorted().forEach { code ->
+            val region = allRegions.firstOrNull { it.code == code }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    region?.label ?: code,
+                    color = Metro.Foreground,
+                    style = Metro.Type.Body,
+                    fontWeight = FontWeight.Light,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.settings_block_country_remove),
+                    color = accentText,
+                    style = Metro.Type.Small,
+                    modifier = Modifier
+                        .clickable(role = Role.Button) { AppPrefs.removeBlockedRegion(context, code) }
+                        .padding(vertical = 12.dp, horizontal = 4.dp),
+                )
+            }
+        }
+        Text(
+            stringResource(R.string.settings_block_country_add),
+            color = Metro.Foreground,
+            style = Metro.Type.Body,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { showBlockCountryPicker = true }
+                .padding(vertical = 12.dp),
+        )
 
         Spacer(Modifier.height(30.dp))
         // Keyed on the role too: the provider only answers the default
@@ -1019,6 +1102,65 @@ fun SettingsScreen(
                 AppPrefs.setRejectMessages(context, replies.filterIndexed { i, _ -> i != index })
             },
             onCancel = { confirmDeleteReply = null },
+        )
+    }
+
+    if (showBlockCountryPicker) {
+        var query by androidx.compose.runtime.saveable.rememberSaveable {
+            androidx.compose.runtime.mutableStateOf("")
+        }
+        // Your own country can't be blocked: national-format numbers parse
+        // into it, so it would reject nearly every domestic call.
+        val home = com.fancyshark.wpdialer.data.Countries.defaultRegionCode(context)
+        FullScreenPicker(
+            title = stringResource(R.string.settings_block_country_pick_title),
+            onDismiss = { showBlockCountryPicker = false },
+            header = {
+                com.fancyshark.wpdialer.ui.MetroTextBox(
+                    query,
+                    { query = it },
+                    accent.color,
+                    placeholder = stringResource(R.string.newcontact_search),
+                )
+                Spacer(Modifier.height(10.dp))
+            },
+        ) {
+            val filtered = allRegions.filter {
+                it.code != home && it.code !in blockedRegions &&
+                    (query.isBlank() || it.name.contains(query, ignoreCase = true))
+            }
+            androidx.compose.foundation.lazy.LazyColumn {
+                items(filtered.size, key = { filtered[it].code }) { i ->
+                    Text(
+                        filtered[i].label,
+                        color = Metro.Foreground,
+                        style = Metro.Type.Large,
+                        fontWeight = FontWeight.Light,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                pendingBlockRegion = filtered[i]
+                                showBlockCountryPicker = false
+                            }
+                            .padding(vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+
+    pendingBlockRegion?.let { region ->
+        MetroConfirm(
+            title = stringResource(R.string.settings_block_country_confirm_title, region.name),
+            message = stringResource(R.string.settings_block_country_confirm_message),
+            confirmLabel = stringResource(R.string.home_block),
+            cancelLabel = stringResource(R.string.main_button_cancel),
+            confirmFill = accent.color,
+            onConfirm = {
+                AppPrefs.addBlockedRegion(context, region.code)
+                pendingBlockRegion = null
+            },
+            onCancel = { pendingBlockRegion = null },
         )
     }
 
