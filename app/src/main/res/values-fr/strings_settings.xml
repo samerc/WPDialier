@@ -111,4 +111,11 @@
     <string name="settings_block_country_confirm_message">Les appels de numéros de ce pays seront rejetés, sauf si l\'appelant est enregistré dans vos contacts. Vous pouvez le retirer à tout moment.</string>
     <string name="settings_birthday_title">Notifications d\'anniversaire</string>
     <string name="settings_birthday_hint">une notification à 9 h le jour de l\'anniversaire d\'un contact, avec des boutons appeler et SMS</string>
+    <string name="settings_vcard_import">importer des contacts depuis un fichier vCard</string>
+    <string name="settings_vcard_none">aucun contact trouvé dans ce fichier</string>
+    <plurals name="settings_vcard_done">
+        <item quantity="one">%d contact importé</item>
+        <item quantity="many">%d contacts importés</item>
+        <item quantity="other">%d contacts importés</item>
+    </plurals>
 </resources>

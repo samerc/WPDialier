@@ -951,6 +951,32 @@ fun SettingsScreen(
                 .padding(vertical = 8.dp),
         )
 
+        val vcfLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                backupScope.launch {
+                    val r = com.fancyshark.wpdialer.data.VCardImport.importFrom(context, uri)
+                    android.widget.Toast.makeText(
+                        context,
+                        if (r.saved == 0) resources.getString(R.string.settings_vcard_none)
+                        else resources.getQuantityString(R.plurals.settings_vcard_done, r.saved, r.saved),
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }
+        Text(
+            stringResource(R.string.settings_vcard_import),
+            color = Metro.Foreground,
+            style = Metro.Type.Large,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { vcfLauncher.launch(arrayOf("text/x-vcard", "text/vcard", "text/directory", "*/*")) }
+                .padding(vertical = 8.dp),
+        )
+
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_setup_title),

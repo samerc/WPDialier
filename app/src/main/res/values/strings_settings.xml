@@ -111,4 +111,10 @@
     <string name="settings_block_country_confirm_message">Calls from numbers there will be rejected, unless the caller is saved in your contacts. You can remove this any time.</string>
     <string name="settings_birthday_title">Birthday notifications</string>
     <string name="settings_birthday_hint">a notification at 9:00 on the day of a contact\'s birthday, with call and text buttons</string>
+    <string name="settings_vcard_import">import contacts from a vCard file</string>
+    <string name="settings_vcard_none">couldn\'t find any contacts in that file</string>
+    <plurals name="settings_vcard_done">
+        <item quantity="one">%d contact imported</item>
+        <item quantity="other">%d contacts imported</item>
+    </plurals>
 </resources>

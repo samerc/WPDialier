@@ -111,4 +111,14 @@
     <string name="settings_block_country_confirm_message">ستُرفض المكالمات من أرقام هذه الدولة إلا إذا كان المتصل محفوظًا في جهات اتصالك. يمكنك إزالة هذا في أي وقت.</string>
     <string name="settings_birthday_title">إشعارات أعياد الميلاد</string>
     <string name="settings_birthday_hint">إشعار الساعة 9:00 في يوم عيد ميلاد أحد جهات الاتصال، مع زرّي الاتصال والرسالة</string>
+    <string name="settings_vcard_import">استيراد جهات اتصال من ملف vCard</string>
+    <string name="settings_vcard_none">لم يتم العثور على جهات اتصال في هذا الملف</string>
+    <plurals name="settings_vcard_done">
+        <item quantity="zero">تم استيراد %d جهة اتصال</item>
+        <item quantity="one">تم استيراد جهة اتصال واحدة</item>
+        <item quantity="two">تم استيراد جهتي اتصال</item>
+        <item quantity="few">تم استيراد %d جهات اتصال</item>
+        <item quantity="many">تم استيراد %d جهة اتصال</item>
+        <item quantity="other">تم استيراد %d جهة اتصال</item>
+    </plurals>
 </resources>

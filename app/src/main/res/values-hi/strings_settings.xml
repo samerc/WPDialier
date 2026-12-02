@@ -111,4 +111,10 @@
     <string name="settings_block_country_confirm_message">वहाँ के नंबरों से आने वाली कॉल रिजेक्ट होंगी, जब तक कॉल करने वाला आपके कॉन्टैक्ट में सेव न हो। आप इसे कभी भी हटा सकते हैं।</string>
     <string name="settings_birthday_title">जन्मदिन सूचनाएँ</string>
     <string name="settings_birthday_hint">संपर्क के जन्मदिन पर सुबह 9:00 बजे सूचना, कॉल और संदेश बटन के साथ</string>
+    <string name="settings_vcard_import">vCard फ़ाइल से संपर्क आयात करें</string>
+    <string name="settings_vcard_none">इस फ़ाइल में कोई संपर्क नहीं मिला</string>
+    <plurals name="settings_vcard_done">
+        <item quantity="one">%d संपर्क आयात किया गया</item>
+        <item quantity="other">%d संपर्क आयात किए गए</item>
+    </plurals>
 </resources>
