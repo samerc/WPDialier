@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_menu">statistics</string>
+    <string name="stats_header">PHONE</string>
+    <string name="stats_title">statistics</string>
+    <string name="stats_week">7 days</string>
+    <string name="stats_month">30 days</string>
+    <string name="stats_all">all time</string>
+    <string name="stats_none">no calls in this period</string>
+    <string name="stats_calls">calls</string>
+    <string name="stats_talk_time">talk time</string>
+    <string name="stats_incoming">incoming</string>
+    <string name="stats_outgoing">outgoing</string>
+    <string name="stats_missed">missed</string>
+    <string name="stats_declined">declined</string>
+    <string name="stats_average">average call</string>
+    <string name="stats_longest">longest call</string>
+    <string name="stats_busiest_day">busiest day</string>
+    <string name="stats_busiest_hour">busiest hour</string>
+    <string name="stats_top_calls">most calls</string>
+    <string name="stats_top_time">most talk time</string>
+    <string name="stats_hm">%1$dh %2$dm</string>
+    <string name="stats_m">%1$d min</string>
+    <string name="stats_s">%1$d sec</string>
+</resources>

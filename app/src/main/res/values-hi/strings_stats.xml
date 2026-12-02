@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_menu">आँकड़े</string>
+    <string name="stats_header">फ़ोन</string>
+    <string name="stats_title">आँकड़े</string>
+    <string name="stats_week">7 दिन</string>
+    <string name="stats_month">30 दिन</string>
+    <string name="stats_all">सभी</string>
+    <string name="stats_none">इस अवधि में कोई कॉल नहीं</string>
+    <string name="stats_calls">कॉल</string>
+    <string name="stats_talk_time">बातचीत का समय</string>
+    <string name="stats_incoming">आने वाली</string>
+    <string name="stats_outgoing">जाने वाली</string>
+    <string name="stats_missed">छूटी</string>
+    <string name="stats_declined">अस्वीकृत</string>
+    <string name="stats_average">औसत कॉल</string>
+    <string name="stats_longest">सबसे लंबी कॉल</string>
+    <string name="stats_busiest_day">सबसे व्यस्त दिन</string>
+    <string name="stats_busiest_hour">सबसे व्यस्त घंटा</string>
+    <string name="stats_top_calls">सबसे ज़्यादा कॉल</string>
+    <string name="stats_top_time">सबसे ज़्यादा बातचीत</string>
+    <string name="stats_hm">%1$d घं %2$d मि</string>
+    <string name="stats_m">%1$d मि</string>
+    <string name="stats_s">%1$d से</string>
+</resources>

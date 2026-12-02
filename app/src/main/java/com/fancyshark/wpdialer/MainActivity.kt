@@ -130,6 +130,7 @@ sealed interface Screen {
     data class LinkContact(val contactId: Long) : Screen
     data class Merge(val contactIds: List<Long>) : Screen
     data object Duplicates : Screen
+    data object Stats : Screen
     data class MoveTo(val contactId: Long, val rawId: Long, val copy: Boolean) : Screen
     data class Group(val groupId: Long) : Screen
     data object NewGroup : Screen
@@ -204,6 +205,7 @@ private val ScreenStackSaver = androidx.compose.runtime.saveable.listSaver<
                 is Screen.LinkContact -> "link$SCREEN_SEP${screen.contactId}"
                 is Screen.Merge -> "merge$SCREEN_SEP${screen.contactIds.joinToString(",")}"
                 Screen.Duplicates -> "dups"
+                Screen.Stats -> "stats"
                 is Screen.MoveTo ->
                     "move$SCREEN_SEP${screen.contactId}$SCREEN_SEP${screen.rawId}$SCREEN_SEP${screen.copy}"
                 is Screen.Group -> "group$SCREEN_SEP${screen.groupId}"
@@ -233,6 +235,7 @@ private val ScreenStackSaver = androidx.compose.runtime.saveable.listSaver<
                             parts.getOrElse(1) { "" }.split(',').mapNotNull { it.toLongOrNull() },
                         )
                         "dups" -> Screen.Duplicates
+                        "stats" -> Screen.Stats
                         "move" -> Screen.MoveTo(
                             parts.getOrNull(1)?.toLongOrNull() ?: 0L,
                             parts.getOrNull(2)?.toLongOrNull() ?: 0L,
@@ -1260,6 +1263,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                 ),
                                 menu = listOf(
+                                    stringResource(R.string.stats_menu) to { pagePush(Screen.Stats) },
                                     stringResource(R.string.main_menu_settings) to { pagePush(Screen.Settings) },
                                     stringResource(
                                         if (missedOnly) R.string.main_menu_all_calls
@@ -1379,6 +1383,8 @@ class MainActivity : ComponentActivity() {
                             onMerged = { newId -> pageFinishOp(top.contactIds, newId) },
                             onCancel = { pagePop() },
                         )
+
+                        Screen.Stats -> com.fancyshark.wpdialer.screens.StatsScreen(accent.color)
 
                         Screen.Duplicates -> com.fancyshark.wpdialer.screens.DuplicatesScreen(
                             accent = accent.color,

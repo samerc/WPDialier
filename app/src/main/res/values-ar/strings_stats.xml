@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_menu">الإحصاءات</string>
+    <string name="stats_header">الهاتف</string>
+    <string name="stats_title">الإحصاءات</string>
+    <string name="stats_week">٧ أيام</string>
+    <string name="stats_month">٣٠ يومًا</string>
+    <string name="stats_all">كل الوقت</string>
+    <string name="stats_none">لا توجد مكالمات في هذه الفترة</string>
+    <string name="stats_calls">المكالمات</string>
+    <string name="stats_talk_time">مدة المحادثة</string>
+    <string name="stats_incoming">واردة</string>
+    <string name="stats_outgoing">صادرة</string>
+    <string name="stats_missed">فائتة</string>
+    <string name="stats_declined">مرفوضة</string>
+    <string name="stats_average">متوسط المكالمة</string>
+    <string name="stats_longest">أطول مكالمة</string>
+    <string name="stats_busiest_day">أكثر الأيام ازدحامًا</string>
+    <string name="stats_busiest_hour">أكثر الساعات ازدحامًا</string>
+    <string name="stats_top_calls">الأكثر اتصالًا</string>
+    <string name="stats_top_time">الأطول مدة</string>
+    <string name="stats_hm">%1$d س %2$d د</string>
+    <string name="stats_m">%1$d د</string>
+    <string name="stats_s">%1$d ث</string>
+</resources>
