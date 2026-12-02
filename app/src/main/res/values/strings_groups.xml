@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_page_groups">groups</string>
+    <string name="groups_header">GROUPS</string>
+    <string name="groups_new">new group</string>
+    <string name="groups_new_ellipsis">new group…</string>
+    <string name="groups_empty">no groups yet</string>
+    <string name="groups_empty_hint">create one to find or text a set of people together</string>
+    <string name="groups_footer">Groups from Google, Samsung and this phone appear here.</string>
+    <plurals name="groups_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="groups_add_people">add people</string>
+    <string name="groups_nobody_to_add">everyone is already here</string>
+    <string name="groups_done">done</string>
+    <string name="groups_cancel">cancel</string>
+    <string name="groups_save">save</string>
+    <string name="groups_name">Name</string>
+    <string name="groups_name_hint">group name</string>
+    <string name="groups_people_label">People</string>
+    <string name="groups_no_members">nobody in this group yet</string>
+    <string name="groups_no_members_hint">tap add people to fill it</string>
+    <string name="groups_text_everyone">text everyone</string>
+    <string name="groups_rename">rename</string>
+    <string name="groups_delete">delete group</string>
+    <string name="groups_delete_title">Delete the group \"%1$s\"?</string>
+    <string name="groups_delete_body">The people stay in your contacts; only the group is removed, including from the account it syncs with.</string>
+    <string name="groups_remove">remove</string>
+    <string name="groups_remove_title">Remove %1$s from %2$s?</string>
+    <string name="groups_failed">couldn\'t update the group</string>
+    <string name="groups_no_numbers">nobody in this group has a phone number</string>
+    <string name="groups_exists">there is already a group named \"%1$s\"</string>
+    <string name="groups_created">group created</string>
+    <string name="groups_add_to">Add %1$s to groups</string>
+    <string name="groups_menu">groups</string>
+    <string name="groups_note">Groups sync with Google and Samsung accounts. For Outlook or Exchange contacts, the group may stay on this phone only.</string>
+</resources>

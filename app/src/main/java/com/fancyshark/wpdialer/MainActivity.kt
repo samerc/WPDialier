@@ -131,6 +131,8 @@ sealed interface Screen {
     data class Merge(val contactIds: List<Long>) : Screen
     data object Duplicates : Screen
     data class MoveTo(val contactId: Long, val rawId: Long, val copy: Boolean) : Screen
+    data class Group(val groupId: Long) : Screen
+    data object NewGroup : Screen
 }
 
 /**
@@ -204,6 +206,8 @@ private val ScreenStackSaver = androidx.compose.runtime.saveable.listSaver<
                 Screen.Duplicates -> "dups"
                 is Screen.MoveTo ->
                     "move$SCREEN_SEP${screen.contactId}$SCREEN_SEP${screen.rawId}$SCREEN_SEP${screen.copy}"
+                is Screen.Group -> "group$SCREEN_SEP${screen.groupId}"
+                Screen.NewGroup -> "newgroup"
             }
         }
     },
@@ -234,6 +238,8 @@ private val ScreenStackSaver = androidx.compose.runtime.saveable.listSaver<
                             parts.getOrNull(2)?.toLongOrNull() ?: 0L,
                             parts.getOrNull(3) == "true",
                         )
+                        "group" -> Screen.Group(parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+                        "newgroup" -> Screen.NewGroup
                         else -> Screen.Home
                     },
                 )
@@ -850,6 +856,12 @@ class MainActivity : ComponentActivity() {
             value = if (granted) Repo.loadContacts(this@MainActivity) else emptyList()
         }
         val contacts = contactsOrNull.orEmpty()
+        // Contact groups (null = loading); reloaded on every refresh tick.
+        val groupsOrNull by produceState<List<com.fancyshark.wpdialer.data.GroupSummary>?>(
+            null, granted, tick,
+        ) {
+            value = if (granted) com.fancyshark.wpdialer.data.Groups.load(this@MainActivity) else emptyList()
+        }
         // Load-more grows these by a page (HistoryPaging); the missed-only
         // filter pages its own MISSED-typed query so it reaches past the
         // newest page of all calls.
@@ -1221,6 +1233,14 @@ class MainActivity : ComponentActivity() {
                                             pagePush(Screen.Contact(it.id))
                                         }
                                     },
+                                    stringResource(R.string.main_page_groups) to {
+                                        com.fancyshark.wpdialer.screens.GroupsPage(
+                                            groups = groupsOrNull,
+                                            accent = accent.color,
+                                            onOpen = { pagePush(Screen.Group(it.groupIds.first())) },
+                                            onNew = { pagePush(Screen.NewGroup) },
+                                        )
+                                    },
                                 ),
                             )
                             }
@@ -1281,6 +1301,8 @@ class MainActivity : ComponentActivity() {
                             onEdit = { pagePush(Screen.EditContact(it)) },
                             onDeleted = { pagePopAndRefresh() },
                             onLink = { pagePush(Screen.LinkContact(it)) },
+                            groups = groupsOrNull.orEmpty(),
+                            onGroupsChanged = { refreshTick.value += 1 },
                             onMoveTo = { contactId, rawId, copy ->
                                 pagePush(Screen.MoveTo(contactId, rawId, copy))
                             },
@@ -1370,6 +1392,24 @@ class MainActivity : ComponentActivity() {
                             copy = top.copy,
                             accent = accent.color,
                             onDone = { newId -> pageFinishOp(listOf(top.contactId), newId) },
+                        )
+
+                        is Screen.Group -> com.fancyshark.wpdialer.screens.GroupScreen(
+                            groupId = top.groupId,
+                            groups = groupsOrNull,
+                            contacts = contacts,
+                            accent = accent.color,
+                            onOpen = { pagePush(Screen.Contact(it)) },
+                            onText = { numbers -> sendText(numbers.joinToString(";")) },
+                            onChanged = { refreshTick.value += 1 },
+                            onGone = { pagePop() },
+                        )
+
+                        Screen.NewGroup -> com.fancyshark.wpdialer.screens.NewGroupScreen(
+                            groups = groupsOrNull,
+                            contacts = contacts,
+                            accent = accent.color,
+                            onDone = { pagePopAndRefresh() },
                         )
                     }
                 }

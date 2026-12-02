@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_page_groups">समूह</string>
+    <string name="groups_header">समूह</string>
+    <string name="groups_new">नया समूह</string>
+    <string name="groups_new_ellipsis">नया समूह…</string>
+    <string name="groups_empty">अभी कोई समूह नहीं</string>
+    <string name="groups_empty_hint">कई लोगों को एक साथ ढूँढने या संदेश भेजने के लिए एक बनाएँ</string>
+    <string name="groups_footer">Google, Samsung और इस फ़ोन के समूह यहाँ दिखते हैं।</string>
+    <plurals name="groups_people">
+        <item quantity="one">%d व्यक्ति</item>
+        <item quantity="other">%d लोग</item>
+    </plurals>
+    <string name="groups_add_people">लोग जोड़ें</string>
+    <string name="groups_nobody_to_add">सभी पहले से यहाँ हैं</string>
+    <string name="groups_done">हो गया</string>
+    <string name="groups_cancel">रद्द करें</string>
+    <string name="groups_save">सहेजें</string>
+    <string name="groups_name">नाम</string>
+    <string name="groups_name_hint">समूह का नाम</string>
+    <string name="groups_people_label">लोग</string>
+    <string name="groups_no_members">इस समूह में अभी कोई नहीं</string>
+    <string name="groups_no_members_hint">भरने के लिए लोग जोड़ें दबाएँ</string>
+    <string name="groups_text_everyone">सभी को संदेश भेजें</string>
+    <string name="groups_rename">नाम बदलें</string>
+    <string name="groups_delete">समूह हटाएँ</string>
+    <string name="groups_delete_title">समूह \"%1$s\" हटाएँ?</string>
+    <string name="groups_delete_body">लोग आपके संपर्कों में बने रहते हैं; केवल समूह हटता है, उस खाते से भी जिससे वह सिंक होता है।</string>
+    <string name="groups_remove">हटाएँ</string>
+    <string name="groups_remove_title">%1$s को %2$s से हटाएँ?</string>
+    <string name="groups_failed">समूह अपडेट नहीं हो सका</string>
+    <string name="groups_no_numbers">इस समूह में किसी के पास फ़ोन नंबर नहीं है</string>
+    <string name="groups_exists">\"%1$s\" नाम का समूह पहले से है</string>
+    <string name="groups_created">समूह बन गया</string>
+    <string name="groups_add_to">%1$s को समूहों में जोड़ें</string>
+    <string name="groups_menu">समूह</string>
+    <string name="groups_note">समूह Google और Samsung खातों के साथ सिंक होते हैं। Outlook या Exchange संपर्कों के लिए समूह केवल इसी फ़ोन पर रह सकता है।</string>
+</resources>

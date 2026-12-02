@@ -128,6 +128,8 @@ fun ContactDetailScreen(
     onEdit: (Long) -> Unit,
     onDeleted: () -> Unit,
     onLink: (Long) -> Unit = {},
+    groups: List<com.fancyshark.wpdialer.data.GroupSummary> = emptyList(),
+    onGroupsChanged: () -> Unit = {},
     onMoveTo: (contactId: Long, rawId: Long, copy: Boolean) -> Unit = { _, _, _ -> },
     onReachDown: (() -> Unit)? = null,
 ) {
@@ -159,6 +161,7 @@ fun ContactDetailScreen(
     var starred by remember(d.id, d.starred) { mutableStateOf(d.starred) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmBlock by remember { mutableStateOf(false) }
+    var showGroups by remember { mutableStateOf(false) }
     val shareChooserTitle = stringResource(R.string.contact_share_chooser)
     val pinTileLabel = stringResource(R.string.contact_pin_to_start)
     val pinShortcutLabel = stringResource(R.string.contact_add_call_shortcut)
@@ -208,7 +211,7 @@ fun ContactDetailScreen(
     val unlinkFailedMsg = stringResource(R.string.acc_unlink_failed)
     val workingLabel = stringResource(R.string.acc_working)
 
-    val bodyOverlayOpen = appChooser != null || showSimChooser || fieldsOf != null
+    val bodyOverlayOpen = appChooser != null || showSimChooser || fieldsOf != null || showGroups
     val anyOverlay = bodyOverlayOpen || confirmDelete || confirmDeleteCall != null ||
         confirmDeleteRaw != null || confirmRemoveSpeed != null || confirmBlock || busy != null
     Box(Modifier.fillMaxSize()) {
@@ -311,6 +314,7 @@ fun ContactDetailScreen(
                     },
                 ),
                 menu = buildList {
+                    add(resources.getString(R.string.groups_menu) to { showGroups = true })
                     // WP "pin to Start": a live contact tile on the home screen.
                     d.lookupKey?.let { key ->
                         add(
@@ -338,6 +342,17 @@ fun ContactDetailScreen(
                         add(resources.getString(R.string.acc_block) to { confirmBlock = true })
                     }
                 },
+            )
+        }
+
+        if (showGroups) {
+            AddToGroupsOverlay(
+                contactId = d.id,
+                contactName = d.name,
+                groups = groups,
+                accent = accent,
+                onChanged = onGroupsChanged,
+                onDismiss = { showGroups = false },
             )
         }
 

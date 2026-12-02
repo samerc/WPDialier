@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="main_page_groups">groupes</string>
+    <string name="groups_header">GROUPES</string>
+    <string name="groups_new">nouveau groupe</string>
+    <string name="groups_new_ellipsis">nouveau groupe…</string>
+    <string name="groups_empty">aucun groupe pour l\'instant</string>
+    <string name="groups_empty_hint">créez-en un pour retrouver ou écrire à plusieurs personnes à la fois</string>
+    <string name="groups_footer">Les groupes de Google, Samsung et de ce téléphone apparaissent ici.</string>
+    <plurals name="groups_people">
+        <item quantity="one">%d personne</item>
+        <item quantity="many">%d personnes</item>
+        <item quantity="other">%d personnes</item>
+    </plurals>
+    <string name="groups_add_people">ajouter des personnes</string>
+    <string name="groups_nobody_to_add">tout le monde est déjà là</string>
+    <string name="groups_done">terminé</string>
+    <string name="groups_cancel">annuler</string>
+    <string name="groups_save">enregistrer</string>
+    <string name="groups_name">Nom</string>
+    <string name="groups_name_hint">nom du groupe</string>
+    <string name="groups_people_label">Personnes</string>
+    <string name="groups_no_members">personne dans ce groupe pour l\'instant</string>
+    <string name="groups_no_members_hint">touchez ajouter des personnes pour le remplir</string>
+    <string name="groups_text_everyone">écrire à tous</string>
+    <string name="groups_rename">renommer</string>
+    <string name="groups_delete">supprimer le groupe</string>
+    <string name="groups_delete_title">Supprimer le groupe \"%1$s\" ?</string>
+    <string name="groups_delete_body">Les personnes restent dans vos contacts ; seul le groupe est supprimé, y compris du compte avec lequel il se synchronise.</string>
+    <string name="groups_remove">retirer</string>
+    <string name="groups_remove_title">Retirer %1$s de %2$s ?</string>
+    <string name="groups_failed">impossible de mettre à jour le groupe</string>
+    <string name="groups_no_numbers">personne dans ce groupe n\'a de numéro de téléphone</string>
+    <string name="groups_exists">un groupe nommé \"%1$s\" existe déjà</string>
+    <string name="groups_created">groupe créé</string>
+    <string name="groups_add_to">Ajouter %1$s à des groupes</string>
+    <string name="groups_menu">groupes</string>
+    <string name="groups_note">Les groupes se synchronisent avec les comptes Google et Samsung. Pour les contacts Outlook ou Exchange, le groupe peut rester uniquement sur ce téléphone.</string>
+</resources>
