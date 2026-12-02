@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_silence">كتم الرنين</string>
+    <string name="call_cancel">إلغاء</string>
+    <string name="call_last_call">آخر مكالمة %1$s</string>
+    <plurals name="call_called_times_today">
+        <item quantity="zero">اتصل بك %d مرة اليوم</item>
+        <item quantity="one">اتصل بك %d مرة اليوم</item>
+        <item quantity="two">اتصل بك %d مرتين اليوم</item>
+        <item quantity="few">اتصل بك %d مرات اليوم</item>
+        <item quantity="many">اتصل بك %d مرة اليوم</item>
+        <item quantity="other">اتصل بك %d مرة اليوم</item>
+    </plurals>
+    <string name="call_text_reply_header">رد نصي</string>
+</resources>

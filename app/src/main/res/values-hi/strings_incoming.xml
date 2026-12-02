@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_silence">आवाज़ बंद</string>
+    <string name="call_cancel">रद्द करें</string>
+    <string name="call_last_call">पिछली कॉल %1$s</string>
+    <plurals name="call_called_times_today">
+        <item quantity="one">आज %d बार कॉल किया</item>
+        <item quantity="other">आज %d बार कॉल किया</item>
+    </plurals>
+    <string name="call_text_reply_header">मैसेज से जवाब</string>
+</resources>

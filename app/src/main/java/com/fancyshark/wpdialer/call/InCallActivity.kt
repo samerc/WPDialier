@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.CallMerge
 import androidx.compose.material.icons.filled.Dialpad
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SwapCalls
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -489,101 +490,151 @@ private fun IncomingScreen(
     }
     // Only a real saved contact earns the photo (CNAP names never do).
     val heroPhoto = rememberHeroPhoto(if (isSavedContact) photoUri else null)
-    val shownName = contactName
-        ?: number.ifBlank { stringResource(com.fancyshark.wpdialer.R.string.call_unknown) }
+    val callerCtx by produceState(CallerContext.Empty, number) {
+        value = CallerContextLoader.load(context, number)
+    }
+    // On dual-SIM devices, show which SIM is ringing.
+    val simLabel = remember {
+        runCatching {
+            val sims = com.fancyshark.wpdialer.data.Sims.options(context)
+            if (sims.size > 1) {
+                val handle = CallManager.call.value?.details?.accountHandle
+                sims.firstOrNull { it.handle == handle }?.label
+            } else {
+                null
+            }
+        }.getOrNull()
+    }
+    val prettyNumber = remember(number) {
+        if (number.isBlank()) "" else Repo.pretty(context, number)
+    }
+    val locked = remember {
+        context.getSystemService(android.app.KeyguardManager::class.java)
+            ?.isKeyguardLocked == true
+    }
+    val unknownLabel = stringResource(com.fancyshark.wpdialer.R.string.call_unknown)
+    val displayName = contactName ?: prettyNumber.ifBlank { unknownLabel }
+    // An unsaved caller's number IS the headline: one line, shrunk to fit.
+    val nameIsNumber = contactName == null && prettyNumber.isNotBlank()
     val nameStyle = if ((contactName ?: number).length > 14) Metro.Type.Header else Metro.Type.PageTitle
 
+    var sheet by remember { mutableStateOf<IncomingSheet?>(null) }
+    var silenced by remember { mutableStateOf(false) }
+    val replies by com.fancyshark.wpdialer.data.AppPrefs.rejectMessages.collectAsState()
+
     Column(Modifier.fillMaxSize()) {
-        // Caller area takes whatever the buttons leave — the answer/ignore
-        // row can never be pushed off a short screen.
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val heroHeight = minOf(maxWidth, maxHeight)
-            if (heroPhoto != HeroPhoto.None && heroHeight >= HERO_MIN_HEIGHT) {
-                CallerHero(
-                    photo = (heroPhoto as? HeroPhoto.Ready)?.bitmap,
-                    accent = accent,
-                    height = heroHeight,
-                ) { fg, subtle ->
-                    Column(
-                        Modifier
-                            .align(Alignment.TopStart)
-                            .padding(start = 24.dp, end = 24.dp, top = 24.dp),
-                    ) {
-                        Text(
-                            stringResource(com.fancyshark.wpdialer.R.string.call_app_title),
-                            color = fg,
-                            style = Metro.Type.AppTitle,
-                        )
-                        Text(
-                            stringResource(com.fancyshark.wpdialer.R.string.call_incoming),
-                            color = subtle,
-                            style = Metro.Type.Body,
-                            fontWeight = FontWeight.Light,
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
+        val open = sheet
+        if (open != null) {
+            androidx.activity.compose.BackHandler { sheet = null }
+            val res = androidx.compose.ui.platform.LocalResources.current
+            val items: List<Pair<String, () -> Unit>> = when (open) {
+                IncomingSheet.Replies -> replies.map { m ->
+                    m to {
+                        CallManager.rejectWithMessage(m)
+                        Unit
                     }
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 18.dp),
-                    ) {
-                        Text(
-                            shownName,
-                            color = fg,
-                            style = nameStyle,
-                            lineHeight = 52.sp,
-                            maxLines = if (heroHeight >= HERO_ROOMY_HEIGHT) 2 else 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        if (contactName != null && number.isNotBlank()) {
-                            Text(
-                                number,
-                                color = subtle,
-                                style = Metro.Type.Large,
-                                fontWeight = FontWeight.Light,
-                                maxLines = 1,
+                }
+                IncomingSheet.Remind -> listOf(
+                    com.fancyshark.wpdialer.R.string.main_remind_15_min to
+                        com.fancyshark.wpdialer.data.ReminderDelay.IN_15_MIN,
+                    com.fancyshark.wpdialer.R.string.main_remind_1_hour to
+                        com.fancyshark.wpdialer.data.ReminderDelay.IN_1_HOUR,
+                    com.fancyshark.wpdialer.R.string.main_remind_3_hours to
+                        com.fancyshark.wpdialer.data.ReminderDelay.IN_3_HOURS,
+                    com.fancyshark.wpdialer.R.string.main_remind_tomorrow to
+                        com.fancyshark.wpdialer.data.ReminderDelay.TOMORROW_9,
+                ).map { (label, delay) ->
+                    res.getString(label) to {
+                        // Can't talk now: schedule the call-back, let this one go.
+                        com.fancyshark.wpdialer.data.Reminders.schedule(context, number, delay)
+                        CallManager.reject()
+                        Unit
+                    }
+                }
+            }
+            IncomingSheetArea(
+                title = stringResource(
+                    if (open == IncomingSheet.Replies) {
+                        com.fancyshark.wpdialer.R.string.call_text_reply_header
+                    } else {
+                        com.fancyshark.wpdialer.R.string.main_remind_title
+                    },
+                ),
+                name = displayName,
+                numberLine = prettyNumber.takeIf { contactName != null && it.isNotBlank() },
+                items = items,
+                accent = accent,
+                onCancel = { sheet = null },
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            // Caller area takes whatever the buttons leave — the answer/ignore
+            // row can never be pushed off a short screen.
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                val heroHeight = minOf(maxWidth, maxHeight)
+                if (heroPhoto != HeroPhoto.None && heroHeight >= HERO_MIN_HEIGHT) {
+                    CallerHero(
+                        photo = (heroPhoto as? HeroPhoto.Ready)?.bitmap,
+                        accent = accent,
+                        height = heroHeight,
+                    ) { fg, subtle ->
+                        Column(
+                            Modifier
+                                .align(Alignment.TopStart)
+                                .padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                        ) {
+                            IncomingTitle(locked, fg, subtle)
+                        }
+                        Column(
+                            Modifier
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 18.dp),
+                        ) {
+                            CallerLines(
+                                contactName, displayName, nameIsNumber, nameStyle, prettyNumber,
+                                isSavedContact, country, callerCtx, simLabel, verified, accent,
+                                fg, subtle, onHero = true,
+                                maxNameLines = if (heroHeight >= HERO_ROOMY_HEIGHT) 2 else 1,
                             )
                         }
-                        if (verified != null) {
-                            Spacer(Modifier.height(8.dp))
-                            VerifiedBadge(verified, accent, onHero = fg)
+                    }
+                } else {
+                    // No photo: an accent block with a silhouette (WP8 style),
+                    // the caller block below it.
+                    val blockHeight = minOf(maxWidth * 0.8f, maxHeight * 0.4f)
+                    val onAccent = Metro.onAccent(accent)
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.fillMaxWidth().height(blockHeight).background(accent).clipToBounds()) {
+                            Column(
+                                Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(start = 24.dp, end = 24.dp, top = 24.dp),
+                            ) {
+                                IncomingTitle(locked, onAccent, onAccent.copy(alpha = 0.8f))
+                            }
+                            Icon(
+                                Icons.Filled.Person,
+                                contentDescription = null,
+                                tint = onAccent.copy(alpha = 0.9f),
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .size(blockHeight * 0.7f),
+                            )
+                        }
+                        Column(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp)) {
+                            CallerLines(
+                                contactName, displayName, nameIsNumber, nameStyle, prettyNumber,
+                                isSavedContact, country, callerCtx, simLabel, verified, accent,
+                                Metro.Foreground, Metro.Subtle, onHero = false, maxNameLines = 2,
+                            )
                         }
                     }
                 }
-            } else {
-                IncomingClassic(
-                    contactName = contactName,
-                    shownName = shownName,
-                    nameStyle = nameStyle,
-                    isSavedContact = isSavedContact,
-                    number = number,
-                    photoUri = photoUri,
-                    country = country,
-                    accent = accent,
-                    verified = verified,
-                )
             }
         }
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
+        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) {
             Spacer(Modifier.height(16.dp))
-            var showReplies by remember { mutableStateOf(false) }
-            val replies by com.fancyshark.wpdialer.data.AppPrefs.rejectMessages.collectAsState()
-            if (showReplies) {
-                replies.forEach { message ->
-                    Text(
-                        message,
-                        color = Metro.textAccent(accent),
-                        style = Metro.Type.Body,
-                        fontWeight = FontWeight.Light,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { CallManager.rejectWithMessage(message) }
-                            .padding(vertical = 8.dp),
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-            }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MetroButton(
                     stringResource(com.fancyshark.wpdialer.R.string.call_answer),
@@ -595,95 +646,96 @@ private fun IncomingScreen(
                     modifier = Modifier.weight(1f),
                 ) { CallManager.reject() }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                if (showReplies) {
-                    stringResource(com.fancyshark.wpdialer.R.string.call_hide_text_replies)
-                } else {
-                    stringResource(com.fancyshark.wpdialer.R.string.call_text_reply)
+            Spacer(Modifier.height(4.dp))
+            IncomingActions(
+                canRemind = number.isNotBlank(),
+                silenced = silenced,
+                onTextReply = { sheet = IncomingSheet.Replies },
+                onRemind = { sheet = IncomingSheet.Remind },
+                onSilence = {
+                    CallManager.silenceRinger(context)
+                    silenced = true
                 },
-                color = Metro.Subtle,
-                style = Metro.Type.Body,
-                fontWeight = FontWeight.Light,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showReplies = !showReplies }
-                    .padding(vertical = 6.dp),
             )
-            Spacer(Modifier.height(10.dp))
         }
     }
 }
 
-/** No photo (or no room for one): title top-left, caller block centered. */
+/** Clock while the phone is locked, else the app title; then "incoming call". */
 @Composable
-private fun IncomingClassic(
-    contactName: String?,
-    shownName: String,
-    nameStyle: androidx.compose.ui.text.TextStyle,
-    isSavedContact: Boolean,
-    number: String,
-    photoUri: String?,
-    country: String?,
-    accent: Color,
-    verified: Boolean?,
-) {
-    Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 24.dp)) {
+private fun IncomingTitle(locked: Boolean, fg: Color, subtle: Color) {
+    if (locked) {
+        LockClock(fg, subtle)
+    } else {
         Text(
             stringResource(com.fancyshark.wpdialer.R.string.call_app_title),
-            color = Metro.Foreground,
+            color = fg,
             style = Metro.Type.AppTitle,
         )
-        Spacer(Modifier.height(6.dp))
+    }
+    Text(
+        stringResource(com.fancyshark.wpdialer.R.string.call_incoming),
+        color = subtle,
+        style = Metro.Type.Body,
+        fontWeight = FontWeight.Light,
+        modifier = Modifier.padding(top = 6.dp),
+    )
+}
+
+/** Name or number, secondary line, group tags, SIM/history line, STIR badge. */
+@Composable
+private fun CallerLines(
+    contactName: String?,
+    displayName: String,
+    nameIsNumber: Boolean,
+    nameStyle: androidx.compose.ui.text.TextStyle,
+    prettyNumber: String,
+    isSavedContact: Boolean,
+    country: String?,
+    ctx: CallerContext,
+    simLabel: String?,
+    verified: Boolean?,
+    accent: Color,
+    fg: Color,
+    subtle: Color,
+    onHero: Boolean,
+    maxNameLines: Int,
+) {
+    if (nameIsNumber) {
+        FitLine(
+            displayName, Metro.Type.Header, fg,
+            ltr = true, lineHeight = 52.sp,
+        )
+    } else {
         Text(
-            stringResource(com.fancyshark.wpdialer.R.string.call_incoming),
-            color = Metro.Subtle,
+            displayName,
+            color = fg,
+            style = nameStyle,
+            lineHeight = 52.sp,
+            maxLines = maxNameLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    if (contactName != null && prettyNumber.isNotBlank()) {
+        FitLine(
+            prettyNumber,
+            Metro.Type.Large.copy(fontWeight = FontWeight.Light), subtle,
+            ltr = true,
+        )
+    } else if (!isSavedContact && country != null) {
+        Text(
+            country,
+            color = subtle,
             style = Metro.Type.Body,
             fontWeight = FontWeight.Light,
+            maxLines = 1,
         )
-        Spacer(Modifier.weight(1f))
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (isSavedContact && contactName != null) {
-                ContactTile(contactName, photoUri, accent, 148.dp)
-                Spacer(Modifier.height(24.dp))
-            }
-            Text(
-                shownName,
-                color = Metro.Foreground,
-                style = nameStyle,
-                lineHeight = 52.sp,
-                textAlign = TextAlign.Center,
-            )
-            if (contactName != null && number.isNotBlank()) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    number,
-                    color = Metro.Subtle,
-                    style = Metro.Type.Large,
-                    fontWeight = FontWeight.Light,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (!isSavedContact && country != null) {
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    country,
-                    color = Metro.Subtle,
-                    style = Metro.Type.Small,
-                    fontWeight = FontWeight.Light,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (verified != null) {
-                Spacer(Modifier.height(10.dp))
-                VerifiedBadge(verified, accent)
-            }
-        }
-        Spacer(Modifier.weight(1f))
+    }
+    GroupChips(ctx.groups, accent)
+    CallerMeta(ctx, simLabel, if (onHero) fg else Metro.textAccent(accent), subtle)
+    if (verified != null) {
+        Spacer(Modifier.height(8.dp))
+        VerifiedBadge(verified, accent, onHero = if (onHero) fg else null)
     }
 }
 

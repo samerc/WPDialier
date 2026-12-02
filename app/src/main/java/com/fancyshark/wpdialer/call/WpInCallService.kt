@@ -471,9 +471,12 @@ class WpInCallService : InCallService() {
             // The lookup may finish after the call was answered/missed or
             // after our own in-call UI came to the foreground (fast
             // pause/resume) — don't stack a banner on top of it.
+            val groups = runCatching {
+                CallerContextLoader.load(this@WpInCallService, number).groups
+            }.getOrDefault(emptyList())
             if (CallManager.stateOf(call) == Call.STATE_RINGING && !inCallUiVisible) {
                 postIncomingNotificationNow(
-                    number, name ?: fallback, photo, CallManager.callerVerified(call),
+                    number, name ?: fallback, photo, CallManager.callerVerified(call), groups,
                 )
             }
         }
@@ -484,6 +487,7 @@ class WpInCallService : InCallService() {
         display: String,
         photo: android.graphics.Bitmap?,
         verified: Boolean? = null,
+        groups: List<String> = emptyList(),
     ) {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
@@ -524,6 +528,14 @@ class WpInCallService : InCallService() {
                 getString(com.fancyshark.wpdialer.R.string.notif_incoming_call)
             },
         )
+        if (groups.isNotEmpty()) {
+            views.setTextViewText(
+                com.fancyshark.wpdialer.R.id.caller_groups, CallerContext.groupLine(groups),
+            )
+            views.setViewVisibility(
+                com.fancyshark.wpdialer.R.id.caller_groups, android.view.View.VISIBLE,
+            )
+        }
         if (photo != null) {
             views.setImageViewBitmap(com.fancyshark.wpdialer.R.id.caller_photo, photo)
             views.setViewVisibility(

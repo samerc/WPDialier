@@ -441,6 +441,14 @@ object CallManager {
 
     fun reject() = ringingCall()?.reject(false, null)
 
+    /** Stops the ringtone/vibration, keeps the call ringing. The default dialer may. */
+    @android.annotation.SuppressLint("MissingPermission")
+    fun silenceRinger(context: android.content.Context) {
+        runCatching {
+            context.getSystemService(android.telecom.TelecomManager::class.java)?.silenceRinger()
+        }
+    }
+
     fun rejectWithMessage(message: String) = ringingCall()?.reject(true, message)
 
     fun rejectWaiting() = ringingCall()?.reject(false, null)

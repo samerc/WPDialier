@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="call_silence">silence</string>
+    <string name="call_cancel">cancel</string>
+    <string name="call_last_call">last call %1$s</string>
+    <plurals name="call_called_times_today">
+        <item quantity="one">called you %d time today</item>
+        <item quantity="other">called you %d times today</item>
+    </plurals>
+    <string name="call_text_reply_header">text reply</string>
+</resources>
