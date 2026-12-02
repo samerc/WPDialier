@@ -77,6 +77,14 @@ object AppPrefs {
     val birthdayReminders: StateFlow<Boolean> = _birthdayReminders
 
     /** Short double buzz when the far end answers an outgoing call (default off). */
+    // Lock-screen answer by dragging the tile up (pocket-answer safety).
+    private val _swipeToAnswer = MutableStateFlow(false)
+    val swipeToAnswer: StateFlow<Boolean> = _swipeToAnswer
+
+    // A caller who rang within the last 3 minutes rings through Do Not Disturb.
+    private val _repeatRingThrough = MutableStateFlow(false)
+    val repeatRingThrough: StateFlow<Boolean> = _repeatRingThrough
+
     private val _vibrateOnAnswer = MutableStateFlow(false)
     val vibrateOnAnswer: StateFlow<Boolean> = _vibrateOnAnswer
 
@@ -138,6 +146,8 @@ object AppPrefs {
         _reachGesture.value = p.bool("reach_gesture", false)
         _missedOnly.value = p.bool(KEY_MISSED_ONLY, false)
         _vibrateOnAnswer.value = p.bool(KEY_VIBRATE_ANSWER, false)
+        _swipeToAnswer.value = p.bool(KEY_SWIPE_ANSWER, false)
+        _repeatRingThrough.value = p.bool(KEY_REPEAT_RING, false)
         _birthdayReminders.value = p.bool(KEY_BIRTHDAYS, false)
         _animateTiles.value = p.bool(KEY_TILES_ANIMATE, true)
         _transparentTiles.value = p.bool(KEY_TILES_TRANSPARENT, false)
@@ -196,6 +206,23 @@ object AppPrefs {
     /** Fresh read for the alarm receiver, where [init] may not have run. */
     fun birthdayRemindersNow(context: Context): Boolean =
         prefs(context).bool(KEY_BIRTHDAYS, false)
+
+    const val KEY_SWIPE_ANSWER = "swipe_to_answer"
+    const val KEY_REPEAT_RING = "repeat_ring_through"
+
+    fun setSwipeToAnswer(context: Context, on: Boolean) {
+        _swipeToAnswer.value = on
+        prefs(context).edit().putBoolean(KEY_SWIPE_ANSWER, on).apply()
+    }
+
+    fun setRepeatRingThrough(context: Context, on: Boolean) {
+        _repeatRingThrough.value = on
+        prefs(context).edit().putBoolean(KEY_REPEAT_RING, on).apply()
+    }
+
+    /** Fresh reads for the incoming-call UI/service, where [init] may not have run. */
+    fun swipeToAnswerNow(context: Context): Boolean = prefs(context).bool(KEY_SWIPE_ANSWER, false)
+    fun repeatRingThroughNow(context: Context): Boolean = prefs(context).bool(KEY_REPEAT_RING, false)
 
     fun setVibrateOnAnswer(context: Context, on: Boolean) {
         _vibrateOnAnswer.value = on

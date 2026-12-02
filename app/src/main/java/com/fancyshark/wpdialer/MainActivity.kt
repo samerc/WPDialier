@@ -1235,7 +1235,7 @@ class MainActivity : ComponentActivity() {
                                     },
                                     stringResource(R.string.main_page_groups) to {
                                         com.fancyshark.wpdialer.screens.GroupsPage(
-                                            groups = groupsOrNull,
+                                            groupsLoaded = groupsOrNull,
                                             accent = accent.color,
                                             onOpen = { pagePush(Screen.Group(it.groupIds.first())) },
                                             onNew = { pagePush(Screen.NewGroup) },

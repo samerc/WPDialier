@@ -444,6 +444,7 @@ object CallManager {
     /** Stops the ringtone/vibration, keeps the call ringing. The default dialer may. */
     @android.annotation.SuppressLint("MissingPermission")
     fun silenceRinger(context: android.content.Context) {
+        RingOverride.stopAll()
         runCatching {
             context.getSystemService(android.telecom.TelecomManager::class.java)?.silenceRinger()
         }

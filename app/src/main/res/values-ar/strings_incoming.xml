@@ -12,4 +12,15 @@
         <item quantity="other">اتصل بك %d مرة اليوم</item>
     </plurals>
     <string name="call_text_reply_header">رد نصي</string>
+    <string name="groups_ringtone">نغمة المجموعة</string>
+    <string name="groups_ring_through">الرنين رغم عدم الإزعاج</string>
+    <string name="groups_move_up">أولوية أعلى</string>
+    <string name="groups_move_down">أولوية أدنى</string>
+    <string name="groups_priority_hint">عندما يكون الشخص في عدة مجموعات تُستخدم أعلى مجموعة لها نغمة.</string>
+    <string name="settings_swipe_answer_title">اسحب للرد</string>
+    <string name="settings_swipe_answer_hint">على شاشة القفل اسحب المربع للأعلى للرد وللأسفل للتجاهل، فلا يردّ الجيب على المكالمات</string>
+    <string name="settings_repeat_ring_title">رنين المتصلين المتكررين</string>
+    <string name="settings_repeat_ring_hint">مع تفعيل عدم الإزعاج، من اتصل خلال آخر 3 دقائق يرنّ كصوت منبّه. يمكن للمجموعات فعل ذلك من صفحتها.</string>
+    <string name="call_birthday_today">عيد ميلاده اليوم</string>
+    <string name="call_birthday_tomorrow">عيد ميلاده غدًا</string>
 </resources>

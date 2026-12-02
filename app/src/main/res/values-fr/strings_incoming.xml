@@ -9,4 +9,15 @@
         <item quantity="other">vous a appelé %d fois aujourd\'hui</item>
     </plurals>
     <string name="call_text_reply_header">réponse SMS</string>
+    <string name="groups_ringtone">sonnerie du groupe</string>
+    <string name="groups_ring_through">sonner malgré Ne pas déranger</string>
+    <string name="groups_move_up">priorité plus haute</string>
+    <string name="groups_move_down">priorité plus basse</string>
+    <string name="groups_priority_hint">Quand quelqu\'un est dans plusieurs groupes, le groupe le plus haut qui a une sonnerie est utilisé.</string>
+    <string name="settings_swipe_answer_title">Glisser pour répondre</string>
+    <string name="settings_swipe_answer_hint">sur l\'écran verrouillé, faites glisser la tuile vers le haut pour répondre et vers le bas pour ignorer, afin qu\'une poche ne réponde pas</string>
+    <string name="settings_repeat_ring_title">Appels répétés qui sonnent</string>
+    <string name="settings_repeat_ring_hint">avec Ne pas déranger, quelqu\'un qui a appelé dans les 3 dernières minutes sonne quand même, comme une alarme. Les groupes peuvent faire de même depuis leur page.</string>
+    <string name="call_birthday_today">anniversaire aujourd\'hui</string>
+    <string name="call_birthday_tomorrow">anniversaire demain</string>
 </resources>

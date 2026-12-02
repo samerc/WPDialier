@@ -635,7 +635,12 @@ private fun IncomingScreen(
         }
         Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 12.dp)) {
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val swipeToAnswer = remember {
+                locked && com.fancyshark.wpdialer.data.AppPrefs.swipeToAnswerNow(context)
+            }
+            if (swipeToAnswer) {
+                SwipeAnswer(accent, onAnswer = { CallManager.answer() }, onIgnore = { CallManager.reject() })
+            } else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MetroButton(
                     stringResource(com.fancyshark.wpdialer.R.string.call_answer),
                     fill = accent,

@@ -8,4 +8,15 @@
         <item quantity="other">आज %d बार कॉल किया</item>
     </plurals>
     <string name="call_text_reply_header">मैसेज से जवाब</string>
+    <string name="groups_ringtone">समूह रिंगटोन</string>
+    <string name="groups_ring_through">परेशान न करें में भी बजे</string>
+    <string name="groups_move_up">ऊँची प्राथमिकता</string>
+    <string name="groups_move_down">नीची प्राथमिकता</string>
+    <string name="groups_priority_hint">जब कोई कई समूहों में हो, तो रिंगटोन वाला सबसे ऊपर का समूह चलता है।</string>
+    <string name="settings_swipe_answer_title">स्वाइप करके जवाब दें</string>
+    <string name="settings_swipe_answer_hint">लॉक स्क्रीन पर टाइल को ऊपर खींचें जवाब देने के लिए और नीचे खींचें अनदेखा करने के लिए, ताकि जेब से कॉल न उठे</string>
+    <string name="settings_repeat_ring_title">बार-बार कॉल करने वाले बजें</string>
+    <string name="settings_repeat_ring_hint">परेशान न करें चालू हो तब भी पिछले 3 मिनट में कॉल करने वाला अलार्म की आवाज़ में बजता है। समूह अपने पेज से यही कर सकते हैं।</string>
+    <string name="call_birthday_today">आज जन्मदिन</string>
+    <string name="call_birthday_tomorrow">कल जन्मदिन</string>
 </resources>

@@ -20,6 +20,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.Alarm
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -115,6 +126,16 @@ internal fun CallerMeta(
 ) {
     val repeat = CallerContext.showsRepeat(ctx.callsToday)
     val last = ctx.lastCallAt
+    if (ctx.birthdayDays != null) {
+        Text(
+            stringResource(
+                if (ctx.birthdayDays == 0) R.string.call_birthday_today else R.string.call_birthday_tomorrow,
+            ),
+            color = accentText,
+            style = Metro.Type.Small,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
     if (simLabel == null && !repeat && last == null) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -182,6 +203,54 @@ internal fun LockClock(fg: Color, subtle: Color) {
             fontWeight = FontWeight.Light,
             modifier = Modifier.padding(bottom = 4.dp),
         )
+    }
+}
+
+/**
+ * Pocket-safe answer (Settings, lock screen only): drag the tile up to
+ * answer, down to ignore. TalkBack gets both as custom actions.
+ */
+@Composable
+internal fun SwipeAnswer(accent: Color, onAnswer: () -> Unit, onIgnore: () -> Unit) {
+    val threshold = with(androidx.compose.ui.platform.LocalDensity.current) { 80.dp.toPx() }
+    var drag by remember { mutableFloatStateOf(0f) }
+    val answerLabel = stringResource(R.string.call_answer)
+    val ignoreLabel = stringResource(R.string.call_ignore)
+    val accentText = Metro.textAccent(accent)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                customActions = listOf(
+                    CustomAccessibilityAction(answerLabel) { onAnswer(); true },
+                    CustomAccessibilityAction(ignoreLabel) { onIgnore(); true },
+                )
+            },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(answerLabel, color = accentText, style = Metro.Type.Body)
+        Icon(Icons.Filled.KeyboardArrowUp, null, tint = accentText, modifier = Modifier.size(24.dp))
+        Box(
+            Modifier
+                .offset { IntOffset(0, drag.roundToInt()) }
+                .size(84.dp)
+                .background(accent)
+                .pointerInput(threshold) {
+                    detectVerticalDragGestures(
+                        onDragEnd = {
+                            val d = drag
+                            drag = 0f
+                            if (d <= -threshold) onAnswer() else if (d >= threshold) onIgnore()
+                        },
+                        onDragCancel = { drag = 0f },
+                    ) { _, delta -> drag = (drag + delta).coerceIn(-1.5f * threshold, 1.5f * threshold) }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.Call, null, tint = Metro.onAccent(accent), modifier = Modifier.size(34.dp))
+        }
+        Icon(Icons.Filled.KeyboardArrowDown, null, tint = Metro.Subtle, modifier = Modifier.size(24.dp))
+        Text(ignoreLabel, color = Metro.Subtle, style = Metro.Type.Body)
     }
 }
 

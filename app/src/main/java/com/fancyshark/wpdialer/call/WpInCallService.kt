@@ -73,6 +73,7 @@ class WpInCallService : InCallService() {
         // The plain-notify fallback is not tied to the service lifecycle —
         // it would otherwise outlive the unbind.
         cancelOngoingNotification()
+        RingOverride.stopAll()
         scope?.cancel()
         scope = null
         proximityLock?.let { runCatching { if (it.isHeld) it.release() } }
@@ -126,6 +127,7 @@ class WpInCallService : InCallService() {
 
         override fun onStateChanged(call: Call, newState: Int) {
             maybeBuzzOnAnswer(call, newState)
+            if (newState != Call.STATE_RINGING) RingOverride.onCallEnded(call)
             // Another call's state change must not kill the notification of a
             // call that is still ringing (e.g. hanging up A while B rings).
             if (newState != Call.STATE_RINGING && CallManager.ringingCall() == null) {
@@ -321,6 +323,14 @@ class WpInCallService : InCallService() {
                 // in another app (platform behavior). While our own in-call UI is
                 // in front it shows its inline waiting panel — no banner on top.
                 if (!inCallUiVisible) postIncomingNotification(call)
+                // Group ringtone / Do Not Disturb ring-through (usually a no-op).
+                scope?.launch {
+                    // Do Not Disturb hides the call notification: this call was
+                    // let through on purpose, so show the screen ourselves.
+                    if (RingOverride.onRinging(this@WpInCallService, call)) {
+                        runCatching { launchInCallUi() }
+                    }
+                }
             }
             Call.STATE_SELECT_PHONE_ACCOUNT -> {
                 // Placed without a SIM (another app's ACTION_CALL, a car kit…)
@@ -374,6 +384,7 @@ class WpInCallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(notifyCallback)
+        RingOverride.onCallEnded(call)
         lastTelecomName.remove(call)
         lastState.remove(call)
         buzzed.remove(call)

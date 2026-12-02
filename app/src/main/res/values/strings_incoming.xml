@@ -8,4 +8,15 @@
         <item quantity="other">called you %d times today</item>
     </plurals>
     <string name="call_text_reply_header">text reply</string>
+    <string name="groups_ringtone">group ringtone</string>
+    <string name="groups_ring_through">ring through Do Not Disturb</string>
+    <string name="groups_move_up">higher priority</string>
+    <string name="groups_move_down">lower priority</string>
+    <string name="groups_priority_hint">When someone is in several groups, the highest group that has a ringtone is used.</string>
+    <string name="settings_swipe_answer_title">Swipe to answer</string>
+    <string name="settings_swipe_answer_hint">on the lock screen, drag the tile up to answer and down to ignore, so a pocket can\'t answer calls</string>
+    <string name="settings_repeat_ring_title">Repeat callers ring through</string>
+    <string name="settings_repeat_ring_hint">when Do Not Disturb is on, someone who called in the last 3 minutes still rings, as alarm audio. Groups can do the same from their page.</string>
+    <string name="call_birthday_today">birthday today</string>
+    <string name="call_birthday_tomorrow">birthday tomorrow</string>
 </resources>

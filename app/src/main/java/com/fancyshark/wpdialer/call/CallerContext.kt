@@ -18,6 +18,8 @@ data class CallerContext(
     val lastCallAt: Long? = null,
     /** Calls from this number so far today, NOT counting the one ringing now. */
     val callsToday: Int = 0,
+    /** 0 = their birthday is today, 1 = tomorrow, null = neither. */
+    val birthdayDays: Int? = null,
 ) {
     companion object {
         val Empty = CallerContext()
@@ -44,7 +46,12 @@ object CallerContextLoader {
             val groups = runCatching { groupsFor(context, number) }.getOrDefault(emptyList())
             val (last, today) = runCatching { history(context, number) }
                 .getOrDefault(null to 0)
-            CallerContext(groups, last, today)
+            val birthday = runCatching {
+                Repo.contactIdFor(context, number)?.let {
+                    com.fancyshark.wpdialer.data.Birthdays.soonFor(context, it, java.time.LocalDate.now())
+                }
+            }.getOrNull()
+            CallerContext(groups, last, today, birthday)
         }
 
     private suspend fun groupsFor(context: Context, number: String): List<String> {

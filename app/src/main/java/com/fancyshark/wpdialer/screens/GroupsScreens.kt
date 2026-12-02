@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.fancyshark.wpdialer.R
 import com.fancyshark.wpdialer.data.ContactItem
+import com.fancyshark.wpdialer.data.GroupRing
 import com.fancyshark.wpdialer.data.Groups
 import com.fancyshark.wpdialer.data.GroupSummary
 import com.fancyshark.wpdialer.ui.AppBarAction
@@ -94,17 +95,67 @@ private fun CheckBox(checked: Boolean, accent: Color) {
     }
 }
 
-/** The groups pivot page: a "new group" row, then one accent tile per group. */
+/**
+ * The groups pivot page: a "new group" row, then one accent tile per group,
+ * in the user's own priority order (long-press a group to move it — the
+ * order decides which group's ringtone wins for someone in several).
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GroupsPage(
-    groups: List<GroupSummary>?,
+    groupsLoaded: List<GroupSummary>?,
     accent: Color,
     onOpen: (GroupSummary) -> Unit,
     onNew: () -> Unit,
 ) {
-    if (groups == null) {
+    if (groupsLoaded == null) {
         MetroProgressDots(Modifier.padding(top = 12.dp))
         return
+    }
+    val context = LocalContext.current
+    var order by remember { mutableStateOf(GroupRing.order(context)) }
+    var moving by remember { mutableStateOf<String?>(null) }
+    val groups = remember(groupsLoaded, order) {
+        GroupRing.ranked(order, groupsLoaded.map { it.key })
+            .mapNotNull { k -> groupsLoaded.firstOrNull { it.key == k } }
+    }
+    moving?.let { key ->
+        val position = GroupRing.ranked(order, groups.map { it.key }).indexOf(key)
+        val title = groups.firstOrNull { it.key == key }?.title.orEmpty()
+        MetroDialog(onDismiss = { moving = null }) {
+            Text(title, color = Metro.Foreground, style = Metro.Type.SubHeader, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                stringResource(R.string.groups_priority_hint),
+                color = Metro.Subtle,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+            )
+            listOf(
+                R.string.groups_move_up to -1,
+                R.string.groups_move_down to 1,
+            ).forEach { (label, delta) ->
+                val enabled = position + delta in groups.indices
+                Text(
+                    stringResource(label),
+                    color = if (enabled) Metro.textAccent(accent) else Metro.Subtle.copy(alpha = 0.5f),
+                    style = Metro.Type.Large,
+                    fontWeight = FontWeight.Light,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = enabled, role = Role.Button) {
+                            val next = GroupRing.moved(order, groups.map { it.key }, key, delta)
+                            GroupRing.saveOrder(context, next)
+                            order = next
+                        }
+                        .padding(vertical = 10.dp),
+                )
+            }
+            MetroButton(
+                stringResource(R.string.groups_done),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            ) { moving = null }
+        }
     }
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -146,7 +197,11 @@ fun GroupsPage(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpen(g) },
+                    .combinedClickable(
+                        role = Role.Button,
+                        onClick = { onOpen(g) },
+                        onLongClick = { moving = g.key },
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.size(72.dp).background(accent), contentAlignment = Alignment.Center) {
@@ -293,6 +348,89 @@ private fun NameDialog(
     }
 }
 
+/** A group's ringtone and "ring through Do Not Disturb" switch. */
+@Composable
+private fun GroupRingRows(groupKey: String, accent: Color) {
+    val context = LocalContext.current
+    var uri by remember(groupKey) { mutableStateOf(GroupRing.ringtones(context)[groupKey]) }
+    var through by remember(groupKey) { mutableStateOf(groupKey in GroupRing.through(context)) }
+    val defaultTitle = stringResource(R.string.contact_ringtone_default)
+    // getRingtone/getTitle query the media provider — off the main thread.
+    val title by androidx.compose.runtime.produceState(defaultTitle, uri, defaultTitle) {
+        value = uri?.let { u ->
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    android.media.RingtoneManager.getRingtone(context, android.net.Uri.parse(u))?.getTitle(context)
+                }.getOrNull()
+            }
+        } ?: defaultTitle
+    }
+    val pickerTitle = stringResource(R.string.groups_ringtone)
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val picked = result.data?.let {
+                androidx.core.content.IntentCompat.getParcelableExtra(
+                    it, android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI, android.net.Uri::class.java,
+                )
+            }?.toString()
+            uri = picked
+            GroupRing.setRingtone(context, groupKey, picked)
+        }
+    }
+    Column(
+        Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) {
+                    runCatching {
+                        picker.launch(
+                            android.content.Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                                .putExtra(
+                                    android.media.RingtoneManager.EXTRA_RINGTONE_TYPE,
+                                    android.media.RingtoneManager.TYPE_RINGTONE,
+                                )
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, pickerTitle)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                // Silent would come back as null = default; hide it.
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                .putExtra(
+                                    android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI,
+                                    uri?.let { android.net.Uri.parse(it) }
+                                        ?: android.provider.Settings.System.DEFAULT_RINGTONE_URI,
+                                ),
+                        )
+                    }
+                },
+        ) {
+            Text(
+                pickerTitle,
+                color = Metro.textAccent(accent),
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = androidx.compose.ui.unit.TextUnit(1f, androidx.compose.ui.unit.TextUnitType.Sp),
+            )
+            Text(
+                title,
+                color = Metro.Foreground,
+                style = Metro.Type.Large,
+                fontWeight = FontWeight.Light,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
+        WpToggleRow(stringResource(R.string.groups_ring_through), through, accent) { on ->
+            through = on
+            GroupRing.setThrough(context, groupKey, on)
+        }
+    }
+}
+
 /** One group's page: members, text everyone, add people, rename, delete. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -346,6 +484,7 @@ fun GroupScreen(
                     style = Metro.Type.Small,
                 )
             }
+            GroupRingRows(group.key, accent)
             if (members.isEmpty()) {
                 MetroEmptyState(
                     stringResource(R.string.groups_no_members),
@@ -457,6 +596,8 @@ fun GroupScreen(
                             MetroToast.show(resources.getString(R.string.groups_exists, name))
                         } else if (!Groups.rename(context, group, name)) {
                             MetroToast.show(failed)
+                        } else {
+                            GroupRing.renamed(context, group.key, Groups.keyOf(name))
                         }
                         onChanged()
                     }
@@ -474,6 +615,7 @@ fun GroupScreen(
                     confirmDelete = false
                     scope.launch {
                         if (!Groups.delete(context, group)) MetroToast.show(failed)
+                        else GroupRing.removed(context, group.key)
                         onChanged()
                     }
                 },

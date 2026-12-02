@@ -140,6 +140,40 @@ object Birthdays {
             found.values.map { it.copy(number = numbers[it.contactId]) }
         }
 
+    /**
+     * Days until [contactId]'s next birthday when it is today (0) or
+     * tomorrow (1), else null. For the incoming-call screen.
+     */
+    suspend fun soonFor(context: Context, contactId: Long, today: LocalDate): Int? =
+        withContext(Dispatchers.IO) {
+            val events = ArrayList<Pair<Int, String>>()
+            runCatching {
+                context.contentResolver.query(
+                    Data.CONTENT_URI,
+                    arrayOf(Data.MIMETYPE, Data.DATA1, Data.DATA2),
+                    "${Data.CONTACT_ID} = ? AND (${Data.MIMETYPE} = ? OR ${Data.MIMETYPE} = ?)",
+                    arrayOf(
+                        contactId.toString(),
+                        ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE,
+                        ContactsContract.CommonDataKinds.Note.CONTENT_ITEM_TYPE,
+                    ),
+                    null,
+                )?.use { c ->
+                    while (c.moveToNext()) {
+                        val data = c.getString(1) ?: continue
+                        if (c.getString(0) == ContactsContract.CommonDataKinds.Event.CONTENT_ITEM_TYPE) {
+                            events += (c.getString(2)?.toIntOrNull() ?: 0) to data
+                        } else {
+                            events += ProfileFacts.noteEvents(data)
+                        }
+                    }
+                }
+            }
+            ProfileFacts.upcoming(
+                events.filter { it.first == ProfileFacts.EVENT_BIRTHDAY }, today, window = 1,
+            )?.daysUntil
+        }
+
     // ---- scheduling ----
 
     private fun prefs(context: Context) =

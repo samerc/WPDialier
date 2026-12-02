@@ -91,7 +91,7 @@ private fun accentDisplayName(name: String): String {
  * included in the tap target.
  */
 @Composable
-private fun WpToggleRow(
+internal fun WpToggleRow(
     title: String,
     checked: Boolean,
     accent: Color,
@@ -338,6 +338,32 @@ fun SettingsScreen(
         }
         Text(
             stringResource(R.string.settings_birthday_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
+        val swipeAnswer by AppPrefs.swipeToAnswer.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_swipe_answer_title), swipeAnswer, accent.color) { on ->
+            AppPrefs.setSwipeToAnswer(context, on)
+        }
+        Text(
+            stringResource(R.string.settings_swipe_answer_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
+        val repeatRing by AppPrefs.repeatRingThrough.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_repeat_ring_title), repeatRing, accent.color) { on ->
+            AppPrefs.setRepeatRingThrough(context, on)
+        }
+        Text(
+            stringResource(R.string.settings_repeat_ring_hint),
             color = Metro.Subtle,
             style = Metro.Type.Small,
             fontWeight = FontWeight.Light,
