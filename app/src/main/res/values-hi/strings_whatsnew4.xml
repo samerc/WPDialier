@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new in 1.3.0 (screens/WhatsNewScreen.kt) -->
+    <string name="whatsnew_4_groups">संपर्क समूह: उन्हें देखें, बनाएँ और सभी को एक साथ संदेश भेजें</string>
+    <string name="whatsnew_4_incoming">नई इनकमिंग कॉल स्क्रीन: समूह टैग, पिछली कॉल, उत्तर, याद दिलाएँ, चुप करें</string>
+    <string name="whatsnew_4_ringtone">हर समूह के लिए रिंगटोन, और समूह डू नॉट डिस्टर्ब में भी बज सकते हैं</string>
+    <string name="whatsnew_4_dnd">बार-बार कॉल करने वाले डू नॉट डिस्टर्ब में भी बज सकते हैं (सेटिंग्स में)</string>
+    <string name="whatsnew_4_swipe">लॉक स्क्रीन पर उत्तर देने के लिए ऊपर स्वाइप करें (सेटिंग्स में)</string>
+    <string name="whatsnew_4_vcard">vCard फ़ाइल से संपर्क आयात करें</string>
+    <string name="whatsnew_4_qr">संपर्क को QR कोड के रूप में दिखाएँ, या सहेजने के लिए स्कैन करें</string>
+    <string name="whatsnew_4_stats">कॉल के आँकड़े, इतिहास मेनू में</string>
+    <string name="whatsnew_4_redial">रीडायल, देश के अनुसार कॉल ब्लॉक और जन्मदिन रिमाइंडर</string>
+</resources>
