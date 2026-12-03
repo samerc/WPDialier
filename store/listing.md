@@ -28,13 +28,16 @@ for modern Android.
 • Call blocking and decline-with-text-message with your own quick replies
 • Rich contact profiles: numbers, emails, dates, notes — plus one-tap
   actions for your messaging apps (WhatsApp, Telegram, Signal, and more)
+• Contact groups with their own ringtone, and optional ring-through for Do Not Disturb
+• Import contacts from a vCard file, or share and scan a contact as a QR code
+• Call statistics: talk time, busiest hours, top callers, per-SIM and monthly views
 
 **Made to feel right**
 • Authentic flat design: tiles, pivots, and the press-tilt effect
 • Dark and light themes with your choice of accent color
 • One-handed mode: lists anchor to the bottom, within thumb reach
 • Works with hardware keypads and flip phones (D-pad friendly)
-• English, French, and Arabic — with full right-to-left support
+• English, French, Arabic, and Hindi — with full right-to-left support
 
 **Private by design**
 Everything stays on your phone. Dialer 8 collects nothing, uploads nothing,
@@ -68,13 +71,16 @@ pour l'Android moderne.
 • Blocage d'appels et refus par SMS avec vos propres réponses rapides
 • Profils riches : numéros, e-mails, dates, notes — plus des actions en un
   geste pour vos messageries (WhatsApp, Telegram, Signal…)
+• Groupes de contacts avec sonnerie propre et option « sonner malgré Ne pas déranger »
+• Import de contacts depuis un fichier vCard, partage et scan de contact par code QR
+• Statistiques d'appels : temps de conversation, heures de pointe, top des appelants, par SIM et par mois
 
 **Conçue pour être agréable**
 • Design plat authentique : tuiles, pivots et effet d'inclinaison
 • Thèmes sombre et clair avec la couleur d'accent de votre choix
 • Mode une main : les listes s'ancrent en bas, à portée du pouce
 • Compatible claviers physiques et téléphones à clapet
-• Français, anglais et arabe — avec prise en charge complète du RTL
+• Français, anglais, arabe et hindi — avec prise en charge complète du RTL
 
 **Privée par conception**
 Tout reste sur votre téléphone. Dialer 8 ne collecte rien, n'envoie rien et
@@ -106,13 +112,16 @@ Dialer 8 est un projet indépendant, sans affiliation avec Microsoft.
 • حظر المكالمات والرفض برسالة نصية بردودك السريعة الخاصة
 • ملفات جهات اتصال غنية: أرقام وبريد وتواريخ وملاحظات — مع إجراءات بلمسة
   واحدة لتطبيقات المراسلة (واتساب وتيليجرام وسيجنال وغيرها)
+• مجموعات جهات اتصال بنغمة رنين خاصة، مع خيار الرنين رغم «عدم الإزعاج»
+• استيراد جهات الاتصال من ملف vCard، ومشاركة جهة اتصال ومسحها برمز QR
+• إحصاءات المكالمات: مدة المحادثة وساعات الذروة وأكثر المتصلين وحسب الشريحة والشهر
 
 **صُمم ليبدو صحيحًا**
 • تصميم مسطّح أصيل: مربعات ومحاور وتأثير الميل عند الضغط
 • سمتان داكنة وفاتحة مع لون تمييز من اختيارك
 • وضع اليد الواحدة: تلتصق القوائم بالأسفل في متناول الإبهام
 • يعمل مع لوحات المفاتيح الفعلية والهواتف القابلة للطي
-• العربية والإنجليزية والفرنسية — مع دعم كامل للكتابة من اليمين لليسار
+• العربية والإنجليزية والفرنسية والهندية — مع دعم كامل للكتابة من اليمين لليسار
 
 **خصوصية في التصميم**
 كل شيء يبقى على هاتفك. لا يجمع Dialer 8 أي بيانات ولا يرفع شيئًا ولا يعرض

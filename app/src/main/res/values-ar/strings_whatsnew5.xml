@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new in 1.3.1 (screens/WhatsNewScreen.kt) -->
+    <string name="whatsnew_5_settings">الإعدادات الآن في خمس صفحات يمكن التمرير بينها: المظهر والمكالمات والحظر وجهات الاتصال والنظام</string>
+    <string name="whatsnew_5_stats">توسّعت الإحصاءات: صفحات نظرة عامة والأشخاص والأنماط مع رسوم بيانية وعرض حسب الشريحة والشهر وزر مشاركة</string>
+</resources>
