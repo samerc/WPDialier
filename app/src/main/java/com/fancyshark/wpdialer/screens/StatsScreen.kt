@@ -1,10 +1,13 @@
 package com.fancyshark.wpdialer.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +21,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -34,11 +38,15 @@ import com.fancyshark.wpdialer.data.TopCaller
 import com.fancyshark.wpdialer.ui.Metro
 import com.fancyshark.wpdialer.ui.MetroEmptyState
 import com.fancyshark.wpdialer.ui.MetroProgressDots
+import com.fancyshark.wpdialer.ui.Pivot
 import java.text.DateFormatSymbols
 
-/** History menu -> statistics: counts, talk time, busiest times and top callers. */
+/**
+ * History menu -> statistics: a three-page pivot (overview, people, patterns)
+ * over one shared period (7 days / 30 days / all time).
+ */
 @Composable
-fun StatsScreen(accent: Color) {
+fun StatsScreen(accent: Color, onOpenCaller: (number: String, name: String?) -> Unit) {
     val context = LocalContext.current
     var periodIx by rememberSaveable { mutableStateOf(1) }
     val period = CallStats.Period.entries[periodIx]
@@ -47,68 +55,209 @@ fun StatsScreen(accent: Color) {
         value = CallStats.load(context, period)
     }
     val accentText = Metro.textAccent(accent)
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp)) {
-            Text(stringResource(R.string.stats_header), color = Metro.Foreground, style = Metro.Type.AppTitle)
-            Text(stringResource(R.string.stats_title), color = Metro.Foreground, style = Metro.Type.PageTitle)
+
+    @Composable
+    fun Page(content: @Composable (CallStatsResult) -> Unit) {
+        Column(Modifier.fillMaxSize()) {
+            PeriodRow(periodIx, accentText) { periodIx = it }
+            val s = stats
+            when {
+                s == null -> MetroProgressDots(Modifier.padding(top = 16.dp))
+                s.total == 0 -> MetroEmptyState(stringResource(R.string.stats_none))
+                else -> Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                ) {
+                    content(s)
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
         }
-        Row(
-            Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            val labels = listOf(R.string.stats_week, R.string.stats_month, R.string.stats_all)
-            labels.forEachIndexed { i, res ->
-                Text(
-                    stringResource(res),
-                    color = if (i == periodIx) accentText else Metro.Subtle,
-                    style = Metro.Type.Large,
-                    fontWeight = FontWeight.Light,
-                    modifier = Modifier
-                        .clickable(role = Role.Tab) { periodIx = i }
-                        .padding(vertical = 6.dp),
+    }
+
+    Pivot(
+        title = stringResource(R.string.stats_header),
+        modifier = Modifier.fillMaxSize(),
+        pages = listOf(
+            stringResource(R.string.stats_page_overview) to { Page { Overview(it, accent, accentText, period) } },
+            stringResource(R.string.stats_page_people) to { Page { People(it, accentText, onOpenCaller) } },
+            stringResource(R.string.stats_page_patterns) to { Page { Patterns(it, accent, accentText) } },
+        ),
+    )
+}
+
+@Composable
+private fun PeriodRow(selected: Int, accentText: Color, onSelect: (Int) -> Unit) {
+    Row(
+        Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        listOf(R.string.stats_week, R.string.stats_month, R.string.stats_all).forEachIndexed { i, res ->
+            Text(
+                stringResource(res),
+                color = if (i == selected) accentText else Metro.Subtle,
+                style = Metro.Type.Large,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.clickable(role = Role.Tab) { onSelect(i) }.padding(vertical = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, period: CallStats.Period) {
+    Row(Modifier.fillMaxWidth()) {
+        Big(s.total.toString(), stringResource(R.string.stats_calls), accentText, Modifier.weight(1f))
+        Big(longTime(s.talkSeconds), stringResource(R.string.stats_talk_time), accentText, Modifier.weight(1.4f))
+    }
+    s.previousTotal?.let { prev ->
+        val d = s.total - prev
+        Text(
+            when {
+                d > 0 -> stringResource(R.string.stats_more, d)
+                d < 0 -> stringResource(R.string.stats_fewer, -d)
+                else -> stringResource(R.string.stats_same)
+            },
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    Row(Modifier.fillMaxWidth()) {
+        Small(s.incoming.toString(), stringResource(R.string.stats_incoming), Modifier.weight(1f))
+        Small(s.outgoing.toString(), stringResource(R.string.stats_outgoing), Modifier.weight(1f))
+        Small(s.missed.toString(), stringResource(R.string.stats_missed), Modifier.weight(1f))
+        Small(s.rejected.toString(), stringResource(R.string.stats_declined), Modifier.weight(1f))
+    }
+    Spacer(Modifier.height(16.dp))
+    Row(Modifier.fillMaxWidth()) {
+        Small(Repo.formatDuration(s.averageSeconds), stringResource(R.string.stats_average), Modifier.weight(1f))
+        Small(Repo.formatDuration(s.longestSeconds), stringResource(R.string.stats_longest), Modifier.weight(1f))
+        Small(longTime(s.incomingTalkSeconds), stringResource(R.string.stats_in_talk), Modifier.weight(1f))
+        Small(longTime(s.outgoingTalkSeconds), stringResource(R.string.stats_out_talk), Modifier.weight(1f))
+    }
+    val inbound = s.incoming + s.missed + s.rejected
+    Spacer(Modifier.height(16.dp))
+    Row(Modifier.fillMaxWidth()) {
+        Small(s.uniquePeople.toString(), stringResource(R.string.stats_people), Modifier.weight(1f))
+        Small(s.perDay.toString(), stringResource(R.string.stats_per_day), Modifier.weight(1f))
+        Small(if (inbound > 0) "${(s.missed * 100) / inbound}%" else "-", stringResource(R.string.stats_missed_rate), Modifier.weight(1f))
+        Small("${s.unknownPercent}%", stringResource(R.string.stats_unknown), Modifier.weight(1f))
+    }
+    if (s.newPeople != null || s.longestWith != null) {
+        Spacer(Modifier.height(16.dp))
+        Row(Modifier.fillMaxWidth()) {
+            s.newPeople?.let { Small(it.toString(), stringResource(R.string.stats_new_people), Modifier.weight(1f)) }
+            s.busiestDate?.let {
+                Small(
+                    java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(it)),
+                    stringResource(R.string.stats_busiest_date, s.busiestDateCalls), Modifier.weight(2f),
                 )
             }
         }
-        val s = stats
-        when {
-            s == null -> MetroProgressDots(Modifier.padding(top = 16.dp))
-            s.total == 0 -> MetroEmptyState(stringResource(R.string.stats_none))
-            else -> Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            ) {
-                Row(Modifier.fillMaxWidth()) {
-                    Big(s.total.toString(), stringResource(R.string.stats_calls), accentText, Modifier.weight(1f))
-                    Big(longTime(s.talkSeconds), stringResource(R.string.stats_talk_time), accentText, Modifier.weight(1.4f))
+    }
+    if (s.daily.isNotEmpty()) {
+        Section(stringResource(R.string.stats_daily), accentText)
+        Bars(
+            s.daily, accent, height = 90,
+            labels = if (period == CallStats.Period.WEEK) {
+                val short = DateFormatSymbols.getInstance().shortWeekdays
+                val cal = java.util.Calendar.getInstance()
+                List(s.daily.size) { i ->
+                    cal.timeInMillis = System.currentTimeMillis()
+                    cal.add(java.util.Calendar.DAY_OF_YEAR, -(s.daily.size - 1 - i))
+                    short[cal.get(java.util.Calendar.DAY_OF_WEEK)].take(1)
                 }
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth()) {
-                    Small(s.incoming.toString(), stringResource(R.string.stats_incoming), Modifier.weight(1f))
-                    Small(s.outgoing.toString(), stringResource(R.string.stats_outgoing), Modifier.weight(1f))
-                    Small(s.missed.toString(), stringResource(R.string.stats_missed), Modifier.weight(1f))
-                    Small(s.rejected.toString(), stringResource(R.string.stats_declined), Modifier.weight(1f))
-                }
-                Spacer(Modifier.height(18.dp))
-                Row(Modifier.fillMaxWidth()) {
-                    Small(Repo.formatDuration(s.averageSeconds), stringResource(R.string.stats_average), Modifier.weight(1f))
-                    Small(Repo.formatDuration(s.longestSeconds), stringResource(R.string.stats_longest), Modifier.weight(1f))
-                    Small(
-                        s.busiestDay?.let { DateFormatSymbols.getInstance().shortWeekdays[it] }.orEmpty(),
-                        stringResource(R.string.stats_busiest_day), Modifier.weight(1f),
-                    )
-                    Small(
-                        s.busiestHour?.let { "%d:00".format(it) }.orEmpty(),
-                        stringResource(R.string.stats_busiest_hour), Modifier.weight(1f),
-                    )
-                }
-                if (s.topByCalls.isNotEmpty()) {
-                    Section(stringResource(R.string.stats_top_calls), accentText)
-                    s.topByCalls.forEach { Person(it, "${it.calls}") }
-                }
-                if (s.topByTime.isNotEmpty()) {
-                    Section(stringResource(R.string.stats_top_time), accentText)
-                    s.topByTime.forEach { Person(it, longTime(it.talkSeconds)) }
-                }
-                Spacer(Modifier.height(24.dp))
+            } else emptyList(),
+            gap = if (s.daily.size > 10) 2 else 6,
+        )
+    }
+}
+
+@Composable
+private fun People(s: CallStatsResult, accentText: Color, open: (String, String?) -> Unit) {
+    if (s.topByCalls.isNotEmpty()) {
+        Section(stringResource(R.string.stats_top_calls), accentText, first = true)
+        s.topByCalls.forEach { Person(it, "${it.calls}", open) }
+    }
+    if (s.topByTime.isNotEmpty()) {
+        Section(stringResource(R.string.stats_top_time), accentText)
+        s.topByTime.forEach { Person(it, longTime(it.talkSeconds), open) }
+    }
+    s.longestWith?.let { w ->
+        Section(stringResource(R.string.stats_longest), accentText)
+        Person(w, Repo.formatDuration(w.talkSeconds), open)
+    }
+    if (s.topMissed.isNotEmpty()) {
+        Section(stringResource(R.string.stats_top_missed), accentText)
+        s.topMissed.forEach { Person(it, "${it.calls}", open) }
+    }
+    if (s.unreturned.isNotEmpty()) {
+        Section(stringResource(R.string.stats_unreturned), accentText)
+        s.unreturned.forEach { Person(it, "${it.calls}", open) }
+    }
+}
+
+@Composable
+private fun Patterns(s: CallStatsResult, accent: Color, accentText: Color) {
+    Section(stringResource(R.string.stats_by_day), accentText, first = true)
+    val sym = DateFormatSymbols.getInstance().shortWeekdays
+    val order = listOf(2, 3, 4, 5, 6, 7, 1) // Monday first
+    Bars(order.map { s.weekdayCounts[it] }, accent, height = 110, labels = order.map { sym[it].take(3) }, gap = 6)
+    s.busiestDay?.let {
+        Text(
+            stringResource(R.string.stats_busiest_day) + ": " + DateFormatSymbols.getInstance().weekdays[it],
+            color = Metro.Subtle, style = Metro.Type.Small, modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+    Section(stringResource(R.string.stats_by_part), accentText)
+    val partNames = listOf(R.string.stats_part_night, R.string.stats_part_morning, R.string.stats_part_afternoon, R.string.stats_part_evening)
+    val total = s.partsOfDay.sum().coerceAtLeast(1)
+    Row(Modifier.fillMaxWidth()) {
+        partNames.forEachIndexed { i, r ->
+            Small("${s.partsOfDay[i] * 100 / total}%", stringResource(r), Modifier.weight(1f))
+        }
+    }
+    Section(stringResource(R.string.stats_by_hour), accentText)
+    Bars(
+        s.hourCounts, accent, height = 110,
+        labels = List(24) { if (it % 6 == 0) "$it" else "" }, gap = 2,
+    )
+    s.busiestHour?.let {
+        Text(
+            stringResource(R.string.stats_busiest_hour) + ": " + "%d:00".format(it),
+            color = Metro.Subtle, style = Metro.Type.Small, modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+/** Flat accent columns, the tallest filling [height]; [labels] sit under each (blank = none). */
+@Composable
+private fun Bars(values: List<Int>, accent: Color, height: Int, labels: List<String>, gap: Int) {
+    val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
+    Row(
+        Modifier.fillMaxWidth().height(height.dp),
+        horizontalArrangement = Arrangement.spacedBy(gap.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        values.forEach { v ->
+            Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .fillMaxHeight(if (v == 0) 0.02f else (v.toFloat() / max).coerceAtLeast(0.04f))
+                        .background(if (v == 0) Metro.Subtle.copy(alpha = 0.35f) else accent),
+                )
+            }
+        }
+    }
+    if (labels.any { it.isNotEmpty() }) {
+        Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(gap.dp)) {
+            labels.forEach {
+                Text(
+                    it, color = Metro.Subtle, style = Metro.Type.Tiny, maxLines = 1, softWrap = false,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -142,16 +291,22 @@ private fun Small(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Section(title: String, accentText: Color) {
-    Spacer(Modifier.height(26.dp))
+private fun Section(title: String, accentText: Color, first: Boolean = false) {
+    Spacer(Modifier.height(if (first) 8.dp else 26.dp))
     Text(title, color = accentText, style = Metro.Type.Small, fontWeight = FontWeight.SemiBold)
     Spacer(Modifier.height(4.dp))
 }
 
 @Composable
-private fun Person(p: TopCaller, value: String) {
+private fun Person(p: TopCaller, value: String, open: (String, String?) -> Unit) {
     val context = LocalContext.current
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { open(p.number, p.name?.takeIf { it.isNotBlank() }) }
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(
             p.name?.takeIf { it.isNotBlank() } ?: Repo.pretty(context, p.number),
             color = Metro.Foreground,

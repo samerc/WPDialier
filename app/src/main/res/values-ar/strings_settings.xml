@@ -123,4 +123,9 @@
     </plurals>
     <string name="settings_qr_scan">مسح رمز QR لجهة اتصال</string>
     <string name="settings_qr_none">هذا الرمز ليس جهة اتصال</string>
+    <string name="settings_page_look">المظهر</string>
+    <string name="settings_page_calls">المكالمات</string>
+    <string name="settings_page_blocking">الحظر</string>
+    <string name="settings_page_contacts">جهات الاتصال</string>
+    <string name="settings_page_system">النظام</string>
 </resources>

@@ -119,4 +119,9 @@
     </plurals>
     <string name="settings_qr_scan">scan a contact QR code</string>
     <string name="settings_qr_none">that code isn\'t a contact</string>
+    <string name="settings_page_look">look</string>
+    <string name="settings_page_calls">calls</string>
+    <string name="settings_page_blocking">blocking</string>
+    <string name="settings_page_contacts">contacts</string>
+    <string name="settings_page_system">system</string>
 </resources>

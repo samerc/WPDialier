@@ -120,4 +120,9 @@
     </plurals>
     <string name="settings_qr_scan">scanner un code QR de contact</string>
     <string name="settings_qr_none">ce code n\'est pas un contact</string>
+    <string name="settings_page_look">apparence</string>
+    <string name="settings_page_calls">appels</string>
+    <string name="settings_page_blocking">blocage</string>
+    <string name="settings_page_contacts">contacts</string>
+    <string name="settings_page_system">système</string>
 </resources>

@@ -44,4 +44,23 @@ class CallStatsTest {
         assertEquals("Ann", r.topByCalls.first().name)
         assertEquals(listOf("111"), r.topByTime.map { it.key })
     }
+
+    @Test
+    fun extrasUnreturnedDailyAndParts() {
+        val now = at(10, 12)
+        val calls = listOf(
+            call("111", CallLog.Calls.MISSED_TYPE, at(9, 8)),
+            call("222", CallLog.Calls.MISSED_TYPE, at(9, 9)),
+            call("222", CallLog.Calls.OUTGOING_TYPE, at(9, 10), 30, "Bo"),
+            call("333", CallLog.Calls.INCOMING_TYPE, at(10, 20), 50),
+        )
+        val r = CallStats.compute(calls, utc)
+        assertEquals(listOf("111"), r.unreturned.map { it.key }) // 222 was called back
+        assertEquals(3, r.uniquePeople)
+        assertEquals(75, r.unknownPercent)
+        assertEquals("333", r.longestWith?.key)
+        assertEquals(listOf(0, 3, 0, 1), r.partsOfDay)
+        val d = CallStats.daily(calls, now, 3, utc)
+        assertEquals(listOf(0, 3, 1), d)
+    }
 }

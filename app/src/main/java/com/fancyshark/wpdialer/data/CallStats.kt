@@ -41,6 +41,35 @@ data class CallStatsResult(
     val busiestHour: Int?,
     val topByCalls: List<TopCaller>,
     val topByTime: List<TopCaller>,
+    /** Calls per Calendar.DAY_OF_WEEK (index 1 = Sunday .. 7 = Saturday; index 0 unused). */
+    val weekdayCounts: List<Int> = List(8) { 0 },
+    /** Calls per hour of day, 0..23. */
+    val hourCounts: List<Int> = List(24) { 0 },
+    val incomingTalkSeconds: Long = 0,
+    val outgoingTalkSeconds: Long = 0,
+    /** People who called and weren't answered, and who you haven't called since. */
+    val unreturned: List<TopCaller> = emptyList(),
+    /** Most-missed callers (missed count in [TopCaller.calls]). */
+    val topMissed: List<TopCaller> = emptyList(),
+    /** Total of the period just before this one, for the +/- comparison; null for all time. */
+    val previousTotal: Int? = null,
+    /** Calls per day, oldest first; empty for all time. */
+    val daily: List<Int> = emptyList(),
+    /** Distinct numbers in the period. */
+    val uniquePeople: Int = 0,
+    /** Share (0..100) of calls with no saved name. */
+    val unknownPercent: Int = 0,
+    /** Start of the local day with the most calls, and how many. */
+    val busiestDate: Long? = null,
+    val busiestDateCalls: Int = 0,
+    /** Who the longest call was with. */
+    val longestWith: TopCaller? = null,
+    /** Calls / days spanned (period length, or first call to now for all time), one decimal. */
+    val perDay: Double = 0.0,
+    /** Numbers that appear in this period but never before it (windowed periods only). */
+    val newPeople: Int? = null,
+    /** Calls in night 0-5, morning 6-11, afternoon 12-17, evening 18-23. */
+    val partsOfDay: List<Int> = List(4) { 0 },
 ) {
     companion object {
         val Empty = CallStatsResult(0, 0, 0, 0, 0, 0, 0, 0, null, null, emptyList(), emptyList())
@@ -53,7 +82,14 @@ object CallStats {
     enum class Period(val days: Int?) { WEEK(7), MONTH(30), ALL(null) }
 
     /** Pure: [calls] already limited to the period. */
-    fun compute(calls: List<StatCall>, zone: TimeZone = TimeZone.getDefault(), top: Int = 5): CallStatsResult {
+    fun compute(
+        calls: List<StatCall>,
+        zone: TimeZone = TimeZone.getDefault(),
+        top: Int = 5,
+        /** Every call ever loaded, newest or not, to tell which missed calls were returned. */
+        history: List<StatCall> = calls,
+        periodDays: Int? = null,
+    ): CallStatsResult {
         if (calls.isEmpty()) return CallStatsResult.Empty
         val answered = calls.filter { it.duration > 0 }
         val days = IntArray(8)
@@ -72,7 +108,41 @@ object CallStats {
                 rows.size, rows.sumOf { it.duration },
             )
         }
+        val missedPeople = calls.filter { it.type == CallLog.Calls.MISSED_TYPE && it.key.isNotBlank() }
+            .groupBy { it.key }
+        val lastOutgoing = history.filter { it.type == CallLog.Calls.OUTGOING_TYPE && it.key.isNotBlank() }
+            .groupBy { it.key }.mapValues { (_, r) -> r.maxOf { it.date } }
+        fun asTop(k: String, rows: List<StatCall>) = TopCaller(
+            k, rows.maxBy { it.date }.number,
+            rows.firstNotNullOfOrNull { it.name?.takeIf { n -> n.isNotBlank() } },
+            rows.size, 0,
+        )
+        val unreturned = missedPeople.filter { (k, rows) ->
+            (lastOutgoing[k] ?: 0L) < rows.maxOf { it.date }
+        }.map { (k, rows) -> asTop(k, rows) }.sortedByDescending { it.calls }.take(top)
+        val byDay = calls.groupBy {
+            cal.timeInMillis = it.date
+            cal.set(Calendar.HOUR_OF_DAY, 0); cal.set(Calendar.MINUTE, 0); cal.set(Calendar.SECOND, 0); cal.set(Calendar.MILLISECOND, 0)
+            cal.timeInMillis
+        }
+        val busiest = byDay.maxByOrNull { it.value.size }
+        val longest = answered.maxByOrNull { it.duration }
+        val oldest = calls.minOf { it.date }
+        val spanDays = (((System.currentTimeMillis() - oldest) / 86_400_000L).toInt() + 1).coerceAtLeast(1)
         return CallStatsResult(
+            uniquePeople = calls.map { it.key.ifBlank { it.number } }.distinct().size,
+            unknownPercent = calls.count { it.name.isNullOrBlank() } * 100 / calls.size,
+            busiestDate = busiest?.key,
+            busiestDateCalls = busiest?.value?.size ?: 0,
+            longestWith = longest?.let { l -> TopCaller(l.key, l.number, l.name?.takeIf { it.isNotBlank() }, 1, l.duration) },
+            perDay = Math.round(calls.size * 10.0 / (periodDays ?: spanDays)) / 10.0,
+            partsOfDay = List(4) { part -> (part * 6 until part * 6 + 6).sumOf { hours[it] } },
+            weekdayCounts = days.toList(),
+            hourCounts = hours.toList(),
+            incomingTalkSeconds = answered.filter { it.type == CallLog.Calls.INCOMING_TYPE }.sumOf { it.duration },
+            outgoingTalkSeconds = answered.filter { it.type == CallLog.Calls.OUTGOING_TYPE }.sumOf { it.duration },
+            unreturned = unreturned,
+            topMissed = missedPeople.map { (k, rows) -> asTop(k, rows) }.sortedByDescending { it.calls }.take(top),
             total = calls.size,
             incoming = calls.count { it.type == CallLog.Calls.INCOMING_TYPE },
             outgoing = calls.count { it.type == CallLog.Calls.OUTGOING_TYPE },
@@ -88,8 +158,29 @@ object CallStats {
         )
     }
 
+    /** Calls per local day for the [days] days ending [now], oldest first. */
+    fun daily(calls: List<StatCall>, now: Long, days: Int, zone: TimeZone = TimeZone.getDefault()): List<Int> {
+        val cal = Calendar.getInstance(zone).apply {
+            timeInMillis = now
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            add(Calendar.DAY_OF_YEAR, -(days - 1))
+        }
+        val starts = LongArray(days + 1)
+        for (i in 0..days) { starts[i] = cal.timeInMillis; cal.add(Calendar.DAY_OF_YEAR, 1) }
+        val out = IntArray(days)
+        for (c in calls) {
+            if (c.date < starts[0] || c.date >= starts[days]) continue
+            var i = days - 1
+            while (c.date < starts[i]) i--
+            out[i]++
+        }
+        return out.toList()
+    }
+
     suspend fun load(context: Context, period: Period): CallStatsResult = withContext(Dispatchers.IO) {
-        val since = period.days?.let { System.currentTimeMillis() - it * 86_400_000L }
+        val now = System.currentTimeMillis()
+        val windowMs = period.days?.let { it * 86_400_000L }
+        val since = windowMs?.let { now - 2 * it } // one extra window for the comparison
         val rows = ArrayList<StatCall>()
         runCatching {
             context.contentResolver.query(
@@ -115,6 +206,16 @@ object CallStats {
                 }
             }
         }
-        compute(rows)
+        val inPeriod = if (windowMs == null) rows else rows.filter { it.date >= now - windowMs }
+        val base = compute(inPeriod, history = rows, periodDays = period.days)
+        if (windowMs == null) base
+        else base.copy(
+            newPeople = run {
+                val before = rows.filter { it.date < now - windowMs }.map { it.key.ifBlank { it.number } }.toSet()
+                inPeriod.map { it.key.ifBlank { it.number } }.distinct().count { it !in before }
+            },
+            previousTotal = rows.size - inPeriod.size,
+            daily = daily(inPeriod, now, period.days!!),
+        )
     }
 }

@@ -210,26 +210,17 @@ fun SettingsScreen(
         confirmDeleteReply != null || confirmUnblock != null || showBlockCountryPicker ||
         pendingBlockRegion != null
     Box(Modifier.fillMaxSize()) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .hiddenFromAccessibility(overlayOpen)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp),
-    ) {
-        Text(
-            stringResource(R.string.settings_header),
-            color = Metro.Foreground,
-            style = Metro.Type.AppTitle,
-            modifier = Modifier.padding(top = 18.dp),
-        )
-        Text(
-            stringResource(R.string.settings_title),
-            color = Metro.Foreground,
-            style = Metro.Type.PageTitle,
-        )
-        Spacer(Modifier.height(18.dp))
-
+    com.fancyshark.wpdialer.ui.Pivot(
+        title = stringResource(R.string.settings_header),
+        modifier = Modifier.fillMaxSize().hiddenFromAccessibility(overlayOpen),
+        pages = listOf(
+            stringResource(R.string.settings_page_look) to {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
         Text(
             stringResource(R.string.settings_accent_title),
             color = accentText,
@@ -270,105 +261,33 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(30.dp))
-        val haptics by Haptics.enabled.collectAsState()
-        WpToggleRow(stringResource(R.string.settings_haptic_title), haptics, accent.color) {
-            Haptics.set(context, it)
-        }
+        // Same WP list style as the font choice; MetroThemeSync applies it.
+        val themeMode by AppPrefs.themeMode.collectAsState()
         Text(
-            stringResource(R.string.settings_haptic_hint),
-            color = Metro.Subtle,
+            stringResource(R.string.settings_theme_title),
+            color = accentText,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 6.dp),
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
         )
-        if (haptics) {
-            val level by Haptics.level.collectAsState()
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                modifier = Modifier.padding(top = 10.dp),
-            ) {
-                Haptics.LEVELS.forEachIndexed { i, _ ->
-                    Text(
-                        stringResource(
-                            when (i) {
-                                0 -> R.string.settings_haptic_low
-                                1 -> R.string.settings_haptic_medium
-                                else -> R.string.settings_haptic_high
-                            },
-                        ),
-                        color = if (level == i) accentText else Metro.Subtle,
-                        style = Metro.Type.Large,
-                        fontWeight = if (level == i) FontWeight.Normal else FontWeight.Light,
-                        modifier = Modifier.clickable {
-                            Haptics.setLevel(context, i)
-                            Haptics.tick(context)
-                        },
-                    )
-                }
-            }
+        listOf(
+            stringResource(R.string.settings_theme_dark) to AppPrefs.THEME_DARK,
+            stringResource(R.string.settings_theme_light) to AppPrefs.THEME_LIGHT,
+            stringResource(R.string.settings_theme_system) to AppPrefs.THEME_SYSTEM,
+        ).forEach { (label, mode) ->
+            Text(
+                label,
+                color = if (themeMode == mode) accentText else Metro.Foreground,
+                style = Metro.Type.Large,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .selectable(selected = themeMode == mode, role = Role.RadioButton) {
+                        AppPrefs.setThemeMode(context, mode)
+                    }
+                    .padding(vertical = 7.dp),
+            )
         }
-
-        Spacer(Modifier.height(30.dp))
-        val vibrateOnAnswer by AppPrefs.vibrateOnAnswer.collectAsState()
-        WpToggleRow(stringResource(R.string.settings_vibrate_answer_title), vibrateOnAnswer, accent.color) {
-            AppPrefs.setVibrateOnAnswer(context, it)
-        }
-        Text(
-            stringResource(R.string.settings_vibrate_answer_hint),
-            color = Metro.Subtle,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        Spacer(Modifier.height(30.dp))
-        val birthdays by AppPrefs.birthdayReminders.collectAsState()
-        // Android 13+: the notification only shows once the permission is held.
-        val notificationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-        ) {}
-        WpToggleRow(stringResource(R.string.settings_birthday_title), birthdays, accent.color) { on ->
-            AppPrefs.setBirthdayReminders(context, on)
-            if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
-                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
-        Text(
-            stringResource(R.string.settings_birthday_hint),
-            color = Metro.Subtle,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        Spacer(Modifier.height(30.dp))
-        val swipeAnswer by AppPrefs.swipeToAnswer.collectAsState()
-        WpToggleRow(stringResource(R.string.settings_swipe_answer_title), swipeAnswer, accent.color) { on ->
-            AppPrefs.setSwipeToAnswer(context, on)
-        }
-        Text(
-            stringResource(R.string.settings_swipe_answer_hint),
-            color = Metro.Subtle,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        Spacer(Modifier.height(30.dp))
-        val repeatRing by AppPrefs.repeatRingThrough.collectAsState()
-        WpToggleRow(stringResource(R.string.settings_repeat_ring_title), repeatRing, accent.color) { on ->
-            AppPrefs.setRepeatRingThrough(context, on)
-        }
-        Text(
-            stringResource(R.string.settings_repeat_ring_hint),
-            color = Metro.Subtle,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.Light,
-            modifier = Modifier.padding(top = 6.dp),
-        )
 
         Spacer(Modifier.height(30.dp))
         val selawik by FontStore.selawik.collectAsState()
@@ -416,170 +335,6 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .clickable { showLanguagePicker = true }
                     .padding(vertical = 8.dp),
-            )
-        }
-
-        Spacer(Modifier.height(30.dp))
-        Text(
-            stringResource(R.string.settings_default_apps_title),
-            color = accentText,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-            modifier = Modifier.padding(bottom = 10.dp),
-        )
-        if (isDefaultDialer) {
-            Text(
-                stringResource(R.string.settings_default_dialer_yes),
-                color = Metro.Foreground,
-                style = Metro.Type.Body,
-                fontWeight = FontWeight.Light,
-            )
-        } else {
-            Text(
-                stringResource(R.string.settings_default_dialer_prompt),
-                color = Metro.Foreground,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(bottom = 12.dp),
-            )
-            MetroButton(
-                stringResource(R.string.settings_default_dialer_button),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                onRequestDefault()
-            }
-        }
-
-        // enabled=true -> duplicate-notification guidance; enabled=false ->
-        // reminder to re-enable before uninstalling; null -> not installed.
-        // Re-queried on resume: the section's own deep link lets the user
-        // flip the state and come straight back.
-        var resumeTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-        val settingsLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
-        androidx.compose.runtime.DisposableEffect(settingsLifecycle) {
-            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumeTick++
-            }
-            settingsLifecycle.lifecycle.addObserver(observer)
-            onDispose { settingsLifecycle.lifecycle.removeObserver(observer) }
-        }
-        val googleDialerEnabled = androidx.compose.runtime.remember(resumeTick) {
-            runCatching {
-                context.packageManager
-                    .getApplicationInfo("com.google.android.dialer", 0)
-                    .enabled
-            }.getOrNull()
-        }
-        if (googleDialerEnabled == false) {
-            Spacer(Modifier.height(30.dp))
-            Text(
-                stringResource(R.string.settings_google_disabled_title),
-                color = accentText,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
-            )
-            Text(
-                stringResource(R.string.settings_google_disabled_body),
-                color = Metro.Foreground,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
-            )
-            MetroButton(
-                stringResource(R.string.settings_google_app_info_button),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                runCatching {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            android.net.Uri.parse("package:com.google.android.dialer"),
-                        ),
-                    )
-                }
-            }
-        }
-        if (googleDialerEnabled == true) {
-            Spacer(Modifier.height(30.dp))
-            Text(
-                stringResource(R.string.settings_dup_notif_title),
-                color = accentText,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
-            )
-            Text(
-                stringResource(R.string.settings_dup_notif_body),
-                color = Metro.Foreground,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
-            )
-            MetroButton(
-                stringResource(R.string.settings_dup_notif_button),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                runCatching {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
-                        ).putExtra(
-                            android.provider.Settings.EXTRA_APP_PACKAGE,
-                            "com.google.android.dialer",
-                        ),
-                    )
-                }
-            }
-            Text(
-                stringResource(R.string.settings_dup_notif_locked_hint),
-                color = Metro.Subtle,
-                style = Metro.Type.Small,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(top = 12.dp, bottom = 10.dp),
-            )
-            MetroButton(
-                stringResource(R.string.settings_google_app_info_button),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                runCatching {
-                    context.startActivity(
-                        android.content.Intent(
-                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            android.net.Uri.parse("package:com.google.android.dialer"),
-                        ),
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(30.dp))
-        // Same WP list style as the font choice; MetroThemeSync applies it.
-        val themeMode by AppPrefs.themeMode.collectAsState()
-        Text(
-            stringResource(R.string.settings_theme_title),
-            color = accentText,
-            style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
-        )
-        listOf(
-            stringResource(R.string.settings_theme_dark) to AppPrefs.THEME_DARK,
-            stringResource(R.string.settings_theme_light) to AppPrefs.THEME_LIGHT,
-            stringResource(R.string.settings_theme_system) to AppPrefs.THEME_SYSTEM,
-        ).forEach { (label, mode) ->
-            Text(
-                label,
-                color = if (themeMode == mode) accentText else Metro.Foreground,
-                style = Metro.Type.Large,
-                fontWeight = FontWeight.Light,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .selectable(selected = themeMode == mode, role = Role.RadioButton) {
-                        AppPrefs.setThemeMode(context, mode)
-                    }
-                    .padding(vertical = 7.dp),
             )
         }
 
@@ -643,6 +398,93 @@ fun SettingsScreen(
             modifier = Modifier.padding(top = 6.dp),
         )
 
+                    Spacer(Modifier.height(30.dp))
+                }
+            },
+            stringResource(R.string.settings_page_calls) to {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+        val haptics by Haptics.enabled.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_haptic_title), haptics, accent.color) {
+            Haptics.set(context, it)
+        }
+        Text(
+            stringResource(R.string.settings_haptic_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+        if (haptics) {
+            val level by Haptics.level.collectAsState()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                modifier = Modifier.padding(top = 10.dp),
+            ) {
+                Haptics.LEVELS.forEachIndexed { i, _ ->
+                    Text(
+                        stringResource(
+                            when (i) {
+                                0 -> R.string.settings_haptic_low
+                                1 -> R.string.settings_haptic_medium
+                                else -> R.string.settings_haptic_high
+                            },
+                        ),
+                        color = if (level == i) accentText else Metro.Subtle,
+                        style = Metro.Type.Large,
+                        fontWeight = if (level == i) FontWeight.Normal else FontWeight.Light,
+                        modifier = Modifier.clickable {
+                            Haptics.setLevel(context, i)
+                            Haptics.tick(context)
+                        },
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(30.dp))
+        val vibrateOnAnswer by AppPrefs.vibrateOnAnswer.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_vibrate_answer_title), vibrateOnAnswer, accent.color) {
+            AppPrefs.setVibrateOnAnswer(context, it)
+        }
+        Text(
+            stringResource(R.string.settings_vibrate_answer_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
+        val swipeAnswer by AppPrefs.swipeToAnswer.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_swipe_answer_title), swipeAnswer, accent.color) { on ->
+            AppPrefs.setSwipeToAnswer(context, on)
+        }
+        Text(
+            stringResource(R.string.settings_swipe_answer_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
+        Spacer(Modifier.height(30.dp))
+        val repeatRing by AppPrefs.repeatRingThrough.collectAsState()
+        WpToggleRow(stringResource(R.string.settings_repeat_ring_title), repeatRing, accent.color) { on ->
+            AppPrefs.setRepeatRingThrough(context, on)
+        }
+        Text(
+            stringResource(R.string.settings_repeat_ring_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
+
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_text_replies_title),
@@ -692,7 +534,16 @@ fun SettingsScreen(
             }
         }
 
-        Spacer(Modifier.height(30.dp))
+                    Spacer(Modifier.height(30.dp))
+                }
+            },
+            stringResource(R.string.settings_page_blocking) to {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
         Text(
             stringResource(R.string.settings_screening_title),
             color = accentText,
@@ -843,6 +694,38 @@ fun SettingsScreen(
                 )
             }
         }
+
+                    Spacer(Modifier.height(30.dp))
+                }
+            },
+            stringResource(R.string.settings_page_contacts) to {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+        val birthdays by AppPrefs.birthdayReminders.collectAsState()
+        // Android 13+: the notification only shows once the permission is held.
+        val notificationPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+        ) {}
+        WpToggleRow(stringResource(R.string.settings_birthday_title), birthdays, accent.color) { on ->
+            AppPrefs.setBirthdayReminders(context, on)
+            if (on && android.os.Build.VERSION.SDK_INT >= 33 &&
+                context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        Text(
+            stringResource(R.string.settings_birthday_hint),
+            color = Metro.Subtle,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.Light,
+            modifier = Modifier.padding(top = 6.dp),
+        )
 
         if (onFindDuplicates != null) {
             Spacer(Modifier.height(30.dp))
@@ -1004,6 +887,150 @@ fun SettingsScreen(
                 .padding(vertical = 8.dp),
         )
 
+                    Spacer(Modifier.height(30.dp))
+                }
+            },
+            stringResource(R.string.settings_page_system) to {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+        Text(
+            stringResource(R.string.settings_default_apps_title),
+            color = accentText,
+            style = Metro.Type.Small,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.sp,
+            modifier = Modifier.padding(bottom = 10.dp),
+        )
+        if (isDefaultDialer) {
+            Text(
+                stringResource(R.string.settings_default_dialer_yes),
+                color = Metro.Foreground,
+                style = Metro.Type.Body,
+                fontWeight = FontWeight.Light,
+            )
+        } else {
+            Text(
+                stringResource(R.string.settings_default_dialer_prompt),
+                color = Metro.Foreground,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+            MetroButton(
+                stringResource(R.string.settings_default_dialer_button),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                onRequestDefault()
+            }
+        }
+
+        // enabled=true -> duplicate-notification guidance; enabled=false ->
+        // reminder to re-enable before uninstalling; null -> not installed.
+        // Re-queried on resume: the section's own deep link lets the user
+        // flip the state and come straight back.
+        var resumeTick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val settingsLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        androidx.compose.runtime.DisposableEffect(settingsLifecycle) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) resumeTick++
+            }
+            settingsLifecycle.lifecycle.addObserver(observer)
+            onDispose { settingsLifecycle.lifecycle.removeObserver(observer) }
+        }
+        val googleDialerEnabled = androidx.compose.runtime.remember(resumeTick) {
+            runCatching {
+                context.packageManager
+                    .getApplicationInfo("com.google.android.dialer", 0)
+                    .enabled
+            }.getOrNull()
+        }
+        if (googleDialerEnabled == false) {
+            Spacer(Modifier.height(30.dp))
+            Text(
+                stringResource(R.string.settings_google_disabled_title),
+                color = accentText,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+            )
+            Text(
+                stringResource(R.string.settings_google_disabled_body),
+                color = Metro.Foreground,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+            )
+            MetroButton(
+                stringResource(R.string.settings_google_app_info_button),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:com.google.android.dialer"),
+                        ),
+                    )
+                }
+            }
+        }
+        if (googleDialerEnabled == true) {
+            Spacer(Modifier.height(30.dp))
+            Text(
+                stringResource(R.string.settings_dup_notif_title),
+                color = accentText,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.sp,
+            )
+            Text(
+                stringResource(R.string.settings_dup_notif_body),
+                color = Metro.Foreground,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.padding(top = 6.dp, bottom = 10.dp),
+            )
+            MetroButton(
+                stringResource(R.string.settings_dup_notif_button),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS,
+                        ).putExtra(
+                            android.provider.Settings.EXTRA_APP_PACKAGE,
+                            "com.google.android.dialer",
+                        ),
+                    )
+                }
+            }
+            Text(
+                stringResource(R.string.settings_dup_notif_locked_hint),
+                color = Metro.Subtle,
+                style = Metro.Type.Small,
+                fontWeight = FontWeight.Light,
+                modifier = Modifier.padding(top = 12.dp, bottom = 10.dp),
+            )
+            MetroButton(
+                stringResource(R.string.settings_google_app_info_button),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.parse("package:com.google.android.dialer"),
+                        ),
+                    )
+                }
+            }
+        }
+
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_setup_title),
@@ -1042,8 +1069,11 @@ fun SettingsScreen(
                 .padding(vertical = 8.dp),
         )
 
-        Spacer(Modifier.height(30.dp))
-    }
+                    Spacer(Modifier.height(30.dp))
+                }
+            },
+        ),
+    )
 
     pendingRestore?.let { payload ->
         val restoreScope = androidx.compose.runtime.rememberCoroutineScope()

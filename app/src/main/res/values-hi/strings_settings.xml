@@ -119,4 +119,9 @@
     </plurals>
     <string name="settings_qr_scan">संपर्क QR कोड स्कैन करें</string>
     <string name="settings_qr_none">यह कोड कोई संपर्क नहीं है</string>
+    <string name="settings_page_look">रूप</string>
+    <string name="settings_page_calls">कॉल</string>
+    <string name="settings_page_blocking">ब्लॉक</string>
+    <string name="settings_page_contacts">संपर्क</string>
+    <string name="settings_page_system">सिस्टम</string>
 </resources>

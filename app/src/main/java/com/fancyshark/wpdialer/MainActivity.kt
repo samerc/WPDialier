@@ -1384,7 +1384,7 @@ class MainActivity : ComponentActivity() {
                             onCancel = { pagePop() },
                         )
 
-                        Screen.Stats -> com.fancyshark.wpdialer.screens.StatsScreen(accent.color)
+                        Screen.Stats -> com.fancyshark.wpdialer.screens.StatsScreen(accent.color) { number, name -> pagePush(Screen.CallDetails(number, name)) }
 
                         Screen.Duplicates -> com.fancyshark.wpdialer.screens.DuplicatesScreen(
                             accent = accent.color,
