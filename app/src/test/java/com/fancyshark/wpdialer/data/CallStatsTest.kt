@@ -63,4 +63,20 @@ class CallStatsTest {
         val d = CallStats.daily(calls, now, 3, utc)
         assertEquals(listOf(0, 3, 1), d)
     }
+
+    @Test
+    fun simSplitAndMonthly() {
+        val a = StatCall("1", "1", null, CallLog.Calls.OUTGOING_TYPE, at(9, 9), 60, "c/a")
+        val b = StatCall("2", "2", null, CallLog.Calls.INCOMING_TYPE, at(9, 10), 30, "c/b")
+        val b2 = b.copy(date = at(8, 10))
+        val r = CallStats.compute(listOf(a, b, b2), utc)
+        assertEquals(listOf("c/b", "c/a"), r.simShares.map { it.sim })
+        assertEquals(2, r.simShares.first().calls)
+        // a single SIM gives no split
+        assertEquals(0, CallStats.compute(listOf(a, a.copy(date = at(8, 9))), utc).simShares.size)
+        val now = at(10, 12) // November 2026
+        val old = a.copy(date = Calendar.getInstance(utc).run { clear(); set(2026, Calendar.SEPTEMBER, 5); timeInMillis })
+        val m = CallStats.monthly(listOf(a, b, old), now, 3, utc)
+        assertEquals(listOf(1, 0, 2), m)
+    }
 }

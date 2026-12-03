@@ -22,7 +22,7 @@
     <string name="stats_hm">%1$d घं %2$d मि</string>
     <string name="stats_m">%1$d मि</string>
     <string name="stats_s">%1$d से</string>
-    <string name="stats_page_overview">अवलोकन</string>
+    <string name="stats_page_overview">सारांश</string>
     <string name="stats_page_people">लोग</string>
     <string name="stats_page_patterns">पैटर्न</string>
     <string name="stats_more">पिछली अवधि से %1$d अधिक</string>
@@ -32,8 +32,8 @@
     <string name="stats_in_talk">आने वाली कॉल का समय</string>
     <string name="stats_out_talk">जाने वाली कॉल का समय</string>
     <string name="stats_top_missed">सबसे ज़्यादा छूटी</string>
-    <string name="stats_unreturned">वापस कॉल नहीं की</string>
-    <string name="stats_by_day">दिन के अनुसार कॉल</string>
+    <string name="stats_unreturned">जिन्हें वापस कॉल नहीं किया</string>
+    <string name="stats_by_day">सप्ताह के दिन के अनुसार कॉल</string>
     <string name="stats_by_hour">घंटे के अनुसार कॉल</string>
     <string name="stats_daily">प्रति दिन कॉल</string>
     <string name="stats_people">लोग</string>
@@ -46,4 +46,7 @@
     <string name="stats_part_morning">सुबह</string>
     <string name="stats_part_afternoon">दोपहर</string>
     <string name="stats_part_evening">शाम</string>
+    <string name="stats_by_sim">सिम के अनुसार कॉल</string>
+    <string name="stats_monthly">प्रति माह कॉल</string>
+    <string name="stats_share">सारांश साझा करें</string>
 </resources>

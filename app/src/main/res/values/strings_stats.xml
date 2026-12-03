@@ -46,4 +46,7 @@
     <string name="stats_part_morning">morning</string>
     <string name="stats_part_afternoon">afternoon</string>
     <string name="stats_part_evening">evening</string>
+    <string name="stats_by_sim">calls by SIM</string>
+    <string name="stats_monthly">calls per month</string>
+    <string name="stats_share">share summary</string>
 </resources>

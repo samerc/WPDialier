@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -156,6 +157,37 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
             }
         }
     }
+    if (s.simShares.isNotEmpty()) {
+        Section(stringResource(R.string.stats_by_sim), accentText)
+        val context = LocalContext.current
+        val labels = remember { com.fancyshark.wpdialer.data.Sims.options(context).associate { it.flat to it.label } }
+        s.simShares.forEachIndexed { i, sh ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                Text(
+                    labels[sh.sim] ?: "SIM ${i + 1}", color = Metro.Foreground, style = Metro.Type.Large,
+                    fontWeight = FontWeight.Light, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "${sh.calls} · " + longTime(sh.talkSeconds), color = Metro.Subtle, style = Metro.Type.Large,
+                    fontWeight = FontWeight.Light, modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+        }
+    }
+    if (s.monthly.isNotEmpty()) {
+        Section(stringResource(R.string.stats_monthly), accentText)
+        val cal = java.util.Calendar.getInstance()
+        val months = DateFormatSymbols.getInstance().shortMonths
+        Bars(
+            s.monthly, accent, height = 90,
+            labels = List(s.monthly.size) { i ->
+                cal.timeInMillis = System.currentTimeMillis()
+                cal.add(java.util.Calendar.MONTH, -(s.monthly.size - 1 - i))
+                months[cal.get(java.util.Calendar.MONTH)].take(1)
+            },
+            gap = 4,
+        )
+    }
     if (s.daily.isNotEmpty()) {
         Section(stringResource(R.string.stats_daily), accentText)
         Bars(
@@ -172,6 +204,33 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
             gap = if (s.daily.size > 10) 2 else 6,
         )
     }
+    val shareContext = LocalContext.current
+    val shareTitle = stringResource(R.string.stats_share)
+    val shareText = listOf(
+        stringResource(R.string.stats_calls) + ": " + s.total,
+        stringResource(R.string.stats_talk_time) + ": " + longTime(s.talkSeconds),
+        stringResource(R.string.stats_incoming) + ": " + s.incoming,
+        stringResource(R.string.stats_outgoing) + ": " + s.outgoing,
+        stringResource(R.string.stats_missed) + ": " + s.missed,
+        stringResource(R.string.stats_declined) + ": " + s.rejected,
+        stringResource(R.string.stats_average) + ": " + Repo.formatDuration(s.averageSeconds),
+        stringResource(R.string.stats_longest) + ": " + Repo.formatDuration(s.longestSeconds),
+        stringResource(R.string.stats_people) + ": " + s.uniquePeople,
+    ).joinToString("\n")
+    Text(
+        shareTitle, color = accentText, style = Metro.Type.Large, fontWeight = FontWeight.Light,
+        modifier = Modifier.padding(top = 26.dp).clickable(role = Role.Button) {
+            runCatching {
+                shareContext.startActivity(
+                    android.content.Intent.createChooser(
+                        android.content.Intent(android.content.Intent.ACTION_SEND)
+                            .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, shareText),
+                        shareTitle,
+                    ),
+                )
+            }
+        }.padding(vertical = 6.dp),
+    )
 }
 
 @Composable

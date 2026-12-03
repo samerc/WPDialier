@@ -25,15 +25,15 @@
     <string name="stats_page_overview">نظرة عامة</string>
     <string name="stats_page_people">الأشخاص</string>
     <string name="stats_page_patterns">الأنماط</string>
-    <string name="stats_more">أكثر بـ %1$d من الفترة السابقة</string>
-    <string name="stats_fewer">أقل بـ %1$d من الفترة السابقة</string>
-    <string name="stats_same">مثل الفترة السابقة</string>
-    <string name="stats_missed_rate">نسبة الفائتة</string>
+    <string name="stats_more">بزيادة %1$d عن الفترة السابقة</string>
+    <string name="stats_fewer">بنقص %1$d عن الفترة السابقة</string>
+    <string name="stats_same">مماثل للفترة السابقة</string>
+    <string name="stats_missed_rate">نسبة المكالمات الفائتة</string>
     <string name="stats_in_talk">مدة المكالمات الواردة</string>
     <string name="stats_out_talk">مدة المكالمات الصادرة</string>
-    <string name="stats_top_missed">الأكثر فواتًا</string>
-    <string name="stats_unreturned">لم يتم الرد عليهم</string>
-    <string name="stats_by_day">المكالمات حسب اليوم</string>
+    <string name="stats_top_missed">الأكثر مكالمات فائتة</string>
+    <string name="stats_unreturned">لم يُعاد الاتصال بهم</string>
+    <string name="stats_by_day">المكالمات حسب أيام الأسبوع</string>
     <string name="stats_by_hour">المكالمات حسب الساعة</string>
     <string name="stats_daily">المكالمات يوميًا</string>
     <string name="stats_people">الأشخاص</string>
@@ -46,4 +46,7 @@
     <string name="stats_part_morning">صباحًا</string>
     <string name="stats_part_afternoon">بعد الظهر</string>
     <string name="stats_part_evening">مساءً</string>
+    <string name="stats_by_sim">المكالمات حسب الشريحة</string>
+    <string name="stats_monthly">المكالمات شهريًا</string>
+    <string name="stats_share">مشاركة الملخص</string>
 </resources>

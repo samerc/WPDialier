@@ -15,7 +15,12 @@ data class StatCall(
     val type: Int,
     val date: Long,
     val duration: Long,
+    /** Flattened phone account (SIM) the call used, or "" when unknown. */
+    val sim: String = "",
 )
+
+/** One SIM's share of the calls. */
+data class SimShare(val sim: String, val calls: Int, val talkSeconds: Long)
 
 data class TopCaller(
     val key: String,
@@ -70,6 +75,10 @@ data class CallStatsResult(
     val newPeople: Int? = null,
     /** Calls in night 0-5, morning 6-11, afternoon 12-17, evening 18-23. */
     val partsOfDay: List<Int> = List(4) { 0 },
+    /** Per-SIM split, busiest first; empty unless two or more SIMs were used. */
+    val simShares: List<SimShare> = emptyList(),
+    /** Calls per month for the last 12 months, oldest first; all-time only. */
+    val monthly: List<Int> = emptyList(),
 ) {
     companion object {
         val Empty = CallStatsResult(0, 0, 0, 0, 0, 0, 0, 0, null, null, emptyList(), emptyList())
@@ -129,7 +138,11 @@ object CallStats {
         val longest = answered.maxByOrNull { it.duration }
         val oldest = calls.minOf { it.date }
         val spanDays = (((System.currentTimeMillis() - oldest) / 86_400_000L).toInt() + 1).coerceAtLeast(1)
+        val sims = calls.filter { it.sim.isNotBlank() }.groupBy { it.sim }
+            .map { (k, r) -> SimShare(k, r.size, r.sumOf { it.duration }) }
+            .sortedByDescending { it.calls }.takeIf { it.size >= 2 } ?: emptyList()
         return CallStatsResult(
+            simShares = sims,
             uniquePeople = calls.map { it.key.ifBlank { it.number } }.distinct().size,
             unknownPercent = calls.count { it.name.isNullOrBlank() } * 100 / calls.size,
             busiestDate = busiest?.key,
@@ -177,6 +190,19 @@ object CallStats {
         return out.toList()
     }
 
+    /** Calls per local month for the [months] months ending [now], oldest first. */
+    fun monthly(calls: List<StatCall>, now: Long, months: Int, zone: TimeZone = TimeZone.getDefault()): List<Int> {
+        val cal = Calendar.getInstance(zone)
+        fun index(t: Long): Int { cal.timeInMillis = t; return cal.get(Calendar.YEAR) * 12 + cal.get(Calendar.MONTH) }
+        val last = index(now)
+        val out = IntArray(months)
+        for (c in calls) {
+            val i = months - 1 - (last - index(c.date))
+            if (i in 0 until months) out[i]++
+        }
+        return out.toList()
+    }
+
     suspend fun load(context: Context, period: Period): CallStatsResult = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val windowMs = period.days?.let { it * 86_400_000L }
@@ -188,6 +214,7 @@ object CallStats {
                 arrayOf(
                     CallLog.Calls.NUMBER, CallLog.Calls.CACHED_NAME, CallLog.Calls.TYPE,
                     CallLog.Calls.DATE, CallLog.Calls.DURATION,
+                    CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME, CallLog.Calls.PHONE_ACCOUNT_ID,
                 ),
                 since?.let { "${CallLog.Calls.DATE} >= ?" },
                 since?.let { arrayOf(it.toString()) },
@@ -202,13 +229,14 @@ object CallStats {
                         type = c.getInt(2),
                         date = c.getLong(3),
                         duration = c.getLong(4),
+                        sim = c.getString(5)?.let { comp -> c.getString(6)?.let { "$comp/$it" } }.orEmpty(),
                     )
                 }
             }
         }
         val inPeriod = if (windowMs == null) rows else rows.filter { it.date >= now - windowMs }
         val base = compute(inPeriod, history = rows, periodDays = period.days)
-        if (windowMs == null) base
+        if (windowMs == null) base.copy(monthly = monthly(inPeriod, now, 12))
         else base.copy(
             newPeople = run {
                 val before = rows.filter { it.date < now - windowMs }.map { it.key.ifBlank { it.number } }.toSet()

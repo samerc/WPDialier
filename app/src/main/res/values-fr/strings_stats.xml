@@ -29,10 +29,10 @@
     <string name="stats_fewer">%1$d de moins que la période précédente</string>
     <string name="stats_same">identique à la période précédente</string>
     <string name="stats_missed_rate">taux de manqués</string>
-    <string name="stats_in_talk">conversation reçue</string>
-    <string name="stats_out_talk">conversation émise</string>
+    <string name="stats_in_talk">temps en appels reçus</string>
+    <string name="stats_out_talk">temps en appels émis</string>
     <string name="stats_top_missed">les plus manqués</string>
-    <string name="stats_unreturned">sans rappel</string>
+    <string name="stats_unreturned">non rappelés</string>
     <string name="stats_by_day">appels par jour de la semaine</string>
     <string name="stats_by_hour">appels par heure</string>
     <string name="stats_daily">appels par jour</string>
@@ -46,4 +46,7 @@
     <string name="stats_part_morning">matin</string>
     <string name="stats_part_afternoon">après-midi</string>
     <string name="stats_part_evening">soir</string>
+    <string name="stats_by_sim">appels par SIM</string>
+    <string name="stats_monthly">appels par mois</string>
+    <string name="stats_share">partager le résumé</string>
 </resources>
