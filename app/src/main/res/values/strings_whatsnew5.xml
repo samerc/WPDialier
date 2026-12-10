@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- What's new in 1.3.1 (screens/WhatsNewScreen.kt) -->
-    <string name="whatsnew_5_settings">settings now come in five swipeable pages: look, calls, blocking, contacts, system</string>
-    <string name="whatsnew_5_stats">statistics grew: overview, people and patterns pages with charts, per-SIM and monthly views, and a share button</string>
-</resources>

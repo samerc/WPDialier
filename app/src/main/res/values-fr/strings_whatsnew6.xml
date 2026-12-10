@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new in 1.3.2 (screens/WhatsNewScreen.kt) -->
+    <string name="whatsnew_6_large_text">plus lisible avec un texte ou un affichage très grand : boutons, libellés et statistiques tiennent à l\'écran</string>
+</resources>

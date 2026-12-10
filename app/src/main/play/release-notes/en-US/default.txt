@@ -1,3 +1,2 @@
-- New: Settings is split into five swipeable pages (look, calls, blocking, contacts, system)
-- New: much richer call statistics: overview, people and patterns pages, charts, per-SIM and monthly views, share summary
-- Improved: French, Arabic and Hindi wording in the statistics
+- Fixed: layouts with very large text or display size (bottom bar, statistics, settings options, contact tiles, history times)
+- New: after a week of use the app may ask once for a Play rating
