@@ -421,7 +421,8 @@ fun SettingsScreen(
         )
         if (haptics) {
             val level by Haptics.level.collectAsState()
-            Row(
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(20.dp),
                 modifier = Modifier.padding(top = 10.dp),
             ) {

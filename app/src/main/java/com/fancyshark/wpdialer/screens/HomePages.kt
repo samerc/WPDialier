@@ -435,7 +435,8 @@ private fun HistoryList(
                                 color = Metro.Subtle,
                                 style = Metro.Type.Small,
                                 fontWeight = FontWeight.Light,
-                                maxLines = 1,
+                                // Two lines at large text sizes, or the time is cut off.
+                                maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 2 else 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }

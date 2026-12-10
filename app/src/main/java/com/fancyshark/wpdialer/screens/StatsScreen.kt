@@ -90,7 +90,8 @@ fun StatsScreen(accent: Color, onOpenCaller: (number: String, name: String?) -> 
 
 @Composable
 private fun PeriodRow(selected: Int, accentText: Color, onSelect: (Int) -> Unit) {
-    Row(
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    androidx.compose.foundation.layout.FlowRow(
         Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {

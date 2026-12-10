@@ -643,10 +643,11 @@ private fun ActionTiles(tiles: List<ActionTileSpec>, accent: Color) {
                             Text(
                                 t.label,
                                 color = fg,
-                                fontSize = 12.sp,
+                                // The tile is a fixed size, so its label stops growing early.
+                                fontSize = com.fancyshark.wpdialer.ui.cappedSp(12f, 1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.align(Alignment.BottomStart).padding(start = 7.dp, end = 4.dp, bottom = 5.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, end = 2.dp, bottom = 5.dp),
                             )
                         }
                     }

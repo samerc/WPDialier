@@ -601,6 +601,13 @@ fun MetroTextBox(
     }
 }
 
+/** [size] sp that stops growing past [maxScale], for labels in fixed-size spots. */
+@Composable
+fun cappedSp(size: Float, maxScale: Float): TextUnit {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    return (size * minOf(scale, maxScale) / scale).sp
+}
+
 class AppBarAction(val icon: ImageVector, val label: String, val onClick: () -> Unit)
 
 /**
@@ -708,17 +715,22 @@ fun MetroAppBar(
                     modifier = Modifier.padding(top = 6.dp),
                 )
             }
+            // Large text or a large display size leaves no room beside the
+            // dots: the buttons drop below them and share the width.
+            val crowded = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f ||
+                androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 360
             Row(
                 Modifier
                     .align(Alignment.Center)
-                    .padding(top = 14.dp, bottom = 12.dp),
-                // Closer together at large text sizes, to stay clear of the dots.
-                horizontalArrangement = Arrangement.spacedBy(
-                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 16.dp else 28.dp,
-                ),
+                    .then(if (crowded) Modifier.fillMaxWidth().padding(horizontal = 6.dp) else Modifier)
+                    .padding(top = if (crowded) 24.dp else 14.dp, bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (crowded) 4.dp else 28.dp),
             ) {
                 actions.forEach { action ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Column(
+                        if (crowded) Modifier.weight(1f) else Modifier,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
                         val interaction = remember { MutableInteractionSource() }
                         val focused by interaction.collectIsFocusedAsState()
                         Box(
@@ -751,8 +763,9 @@ fun MetroAppBar(
                             Text(
                                 action.label,
                                 color = Metro.Foreground,
-                                style = Metro.Type.Tiny,
+                                style = Metro.Type.Tiny.copy(fontSize = cappedSp(Metro.Type.Tiny.fontSize.value, 1.3f)),
                                 textAlign = TextAlign.Center,
+                                maxLines = 2,
                                 modifier = Modifier
                                     .padding(top = 4.dp)
                                     // The icon already carries the label for TalkBack.
