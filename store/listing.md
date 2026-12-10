@@ -37,7 +37,7 @@ Works with hardware keypads and flip phones (D-pad friendly)
 English, French, Arabic, and Hindi — with full right-to-left support
 
 Private by design
-Everything stays on your phone. Dialer 8 collects nothing, uploads nothing, and shows no ads. No account, no analytics, no tracking — read the privacy policy. The whole app is under 4 MB.
+Everything stays on your phone. Dialer 8 collects nothing, uploads nothing, and shows no ads. No account, no analytics, no tracking — read the privacy policy. The whole app is under 5 MB.
 
 Dialer 8 is an independent project and is not affiliated with or endorsed by Microsoft.
 
@@ -74,7 +74,7 @@ Compatible claviers physiques et téléphones à clapet
 Français, anglais, arabe et hindi — avec prise en charge complète du RTL
 
 Privée par conception
-Tout reste sur votre téléphone. Dialer 8 ne collecte rien, n'envoie rien et n'affiche aucune publicité. Pas de compte, pas de statistiques, pas de pistage. L'application entière fait moins de 4 Mo.
+Tout reste sur votre téléphone. Dialer 8 ne collecte rien, n'envoie rien et n'affiche aucune publicité. Pas de compte, pas de statistiques, pas de pistage. L'application entière fait moins de 5 Mo.
 
 Dialer 8 est un projet indépendant, sans affiliation avec Microsoft.
 
@@ -111,7 +111,7 @@ Full description:
 العربية والإنجليزية والفرنسية والهندية — مع دعم كامل للكتابة من اليمين لليسار
 
 خصوصية في التصميم
-كل شيء يبقى على هاتفك. لا يجمع Dialer 8 أي بيانات ولا يرفع شيئًا ولا يعرض إعلانات. لا حساب ولا تحليلات ولا تتبع — اقرأ سياسة الخصوصية. حجم التطبيق كله أقل من 4 ميجابايت.
+كل شيء يبقى على هاتفك. لا يجمع Dialer 8 أي بيانات ولا يرفع شيئًا ولا يعرض إعلانات. لا حساب ولا تحليلات ولا تتبع — اقرأ سياسة الخصوصية. حجم التطبيق كله أقل من 5 ميجابايت.
 
 Dialer 8 مشروع مستقل ولا تربطه أي صلة بشركة Microsoft.
 
