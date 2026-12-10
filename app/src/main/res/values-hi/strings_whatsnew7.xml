@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new in 1.3.3 (screens/WhatsNewScreen.kt) -->
+    <string name="whatsnew_7_look">साफ़ Windows Phone रूप: स्लेटी शीर्षक और लेबल, और सरल संपर्क पेज (शेयर और हटाएँ अब ••• में हैं)</string>
+    <string name="whatsnew_7_menu">••• मेनू अब हर पेज के अपने विकल्प दिखाता है, और इतिहास पढ़ना आसान है</string>
+    <string name="whatsnew_7_search">खोज में सबसे ज़्यादा कॉल किए गए लोग दिखते हैं, और खाली स्पीड डायल से किसी को जोड़ना आसान है</string>
+</resources>

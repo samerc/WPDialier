@@ -56,7 +56,9 @@ fun WhatsNewScreen(accent: Color, versionName: String, onDone: () -> Unit) {
         )
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             listOf(
-                R.string.whatsnew_6_large_text,
+                R.string.whatsnew_7_look,
+                R.string.whatsnew_7_menu,
+                R.string.whatsnew_7_search,
             ).forEach { res ->
                 Row(Modifier.padding(vertical = 7.dp)) {
                     Text(

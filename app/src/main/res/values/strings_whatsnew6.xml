@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- What's new in 1.3.2 (screens/WhatsNewScreen.kt) -->
-    <string name="whatsnew_6_large_text">easier to read with very large text or display size: buttons, labels and statistics now fit</string>
-</resources>

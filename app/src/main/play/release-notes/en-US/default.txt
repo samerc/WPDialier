@@ -1,2 +1,6 @@
-- Fixed: layouts with very large text or display size (bottom bar, statistics, settings options, contact tiles, history times)
-- New: after a week of use the app may ask once for a Play rating
+- Cleaner Windows Phone look: gray headers and labels, matching letter tiles
+- Contact page: share and delete moved to the ••• menu
+- The ••• menu shows each page's own actions
+- History rows show just the time under each day
+- Search suggests the people you call most
+- Add to an empty speed dial from the page itself

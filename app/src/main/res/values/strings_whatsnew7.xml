@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new in 1.3.3 (screens/WhatsNewScreen.kt) -->
+    <string name="whatsnew_7_look">a cleaner, more Windows Phone look: gray headers and labels, and a simpler contact page (share and delete are in •••)</string>
+    <string name="whatsnew_7_menu">the ••• menu now shows each page\'s own actions, and history rows are easier to read</string>
+    <string name="whatsnew_7_search">search shows the people you call most, and an empty speed dial helps you add someone</string>
+</resources>
