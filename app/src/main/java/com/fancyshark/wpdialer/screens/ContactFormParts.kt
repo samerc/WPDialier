@@ -285,11 +285,15 @@ internal fun eventDateDisplay(value: String): String {
     }.getOrDefault(value)
 }
 
-/** Small subtle field caption ("website", "company"). */
+/** Field captions are sentence case ("Website"); section headers stay lowercase. */
+internal fun sentenceCase(text: String): String =
+    text.replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
+
+/** Small subtle field caption ("Website", "Company"). */
 @Composable
 internal fun FieldLabel(text: String, top: Dp = 14.dp) {
     Spacer(Modifier.height(top))
-    Text(text, color = Metro.Subtle, style = Metro.Type.Small)
+    Text(sentenceCase(text), color = Metro.Subtle, style = Metro.Type.Small)
     Spacer(Modifier.height(4.dp))
 }
 

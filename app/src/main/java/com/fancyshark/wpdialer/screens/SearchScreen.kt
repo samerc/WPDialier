@@ -39,6 +39,7 @@ import com.fancyshark.wpdialer.data.ContactItem
 import com.fancyshark.wpdialer.ui.ContactTile
 import com.fancyshark.wpdialer.ui.Metro
 import com.fancyshark.wpdialer.ui.MetroEmptyState
+import com.fancyshark.wpdialer.ui.MetroListHeader
 
 @Composable
 fun SearchScreen(
@@ -46,6 +47,7 @@ fun SearchScreen(
     accent: Color,
     history: List<com.fancyshark.wpdialer.data.HistoryItem> = emptyList(),
     onOpenCall: (com.fancyshark.wpdialer.data.HistoryItem) -> Unit = {},
+    frequent: List<ContactItem> = emptyList(),
     onOpen: (ContactItem) -> Unit,
 ) {
     // Saveable: the state holder keeps the query alive while a result's
@@ -105,7 +107,6 @@ fun SearchScreen(
     val callResults = remember(query, history) {
         com.fancyshark.wpdialer.data.HistorySearch.search(history, query)
     }
-    val accentText = Metro.textAccent(accent)
 
     val noResults = query.isNotBlank() && numberMatch.first == query &&
         results.isEmpty() && callResults.isEmpty()
@@ -125,8 +126,23 @@ fun SearchScreen(
                 )
             }
         } else LazyColumn(modifier.padding(horizontal = 20.dp), reverseLayout = oneHanded) {
-            items(results.size, key = { "c" + results[it].id }) { i ->
-                val contact = results[i]
+            // Nothing typed yet: offer the people called most.
+            val suggestions = if (query.isBlank()) frequent else emptyList()
+            val people = if (query.isBlank()) suggestions else results
+            // Reversed layout draws later items higher, so the header goes last there.
+            val header: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
+                if (suggestions.isNotEmpty()) {
+                    item(key = "frequent_header") {
+                        MetroListHeader(
+                            stringResource(com.fancyshark.wpdialer.R.string.people_frequent),
+                            Modifier.padding(top = 6.dp, bottom = 4.dp),
+                        )
+                    }
+                }
+            }
+            if (!oneHanded) header()
+            items(people.size, key = { "c" + people[it].id }) { i ->
+                val contact = people[i]
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -142,19 +158,16 @@ fun SearchScreen(
                         style = Metro.Type.Large,
                         fontWeight = FontWeight.Light,
                         maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
             }
+            if (oneHanded) header()
             if (callResults.isNotEmpty()) {
                 item(key = "history_header") {
-                    Text(
+                    MetroListHeader(
                         stringResource(com.fancyshark.wpdialer.R.string.search_history_header),
-                        color = accentText,
-                        style = Metro.Type.Small,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.padding(top = 14.dp, bottom = 4.dp),
+                        Modifier.padding(top = 14.dp, bottom = 4.dp),
                     )
                 }
             }

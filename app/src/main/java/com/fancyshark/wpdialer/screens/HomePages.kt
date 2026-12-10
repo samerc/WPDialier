@@ -2,6 +2,7 @@
 
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.foundation.horizontalScroll
@@ -361,14 +362,11 @@ private fun HistoryList(
         ) { i ->
             val row = rows[i]
             if (row is HistoryRow.Day) {
-                Text(
+                com.fancyshark.wpdialer.ui.MetroListHeader(
                     row.label,
-                    color = accentText,
-                    style = Metro.Type.Small,
-                    modifier = Modifier
+                    Modifier
                         .then(feather.rowModifier(i))
-                        .padding(top = 14.dp, bottom = 2.dp)
-                        .semantics { heading() },
+                        .padding(top = 14.dp, bottom = 2.dp),
                 )
                 return@items
             }
@@ -430,7 +428,8 @@ private fun HistoryList(
                                 stringResource(
                                     com.fancyshark.wpdialer.R.string.home_history_subtitle,
                                     Repo.historyTypeShort(context, item.type),
-                                    Repo.historyWhen(item.date),
+                                    // The day header above already says which day.
+                                    Repo.historyTime(item.date),
                                 ) + (simLabels[item.phoneAccount]?.let { "  \u00b7  $it" } ?: ""),
                                 color = Metro.Subtle,
                                 style = Metro.Type.Small,
@@ -862,6 +861,7 @@ fun SpeedDialPage(
     onCallNumber: (String) -> Unit,
     onRemoveNumber: (String) -> Unit,
     loading: Boolean = false,
+    onAdd: () -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val numbers by com.fancyshark.wpdialer.data.AppPrefs.speedDialNumbers
@@ -874,10 +874,36 @@ fun SpeedDialPage(
         return
     }
     if (starred.isEmpty() && numbers.isEmpty()) {
-        MetroEmptyState(
-            stringResource(com.fancyshark.wpdialer.R.string.motion_speed_dial_empty),
-            hint = stringResource(com.fancyshark.wpdialer.R.string.home_speed_dial_empty),
-        )
+        Column(Modifier.fillMaxSize()) {
+            MetroEmptyState(
+                stringResource(com.fancyshark.wpdialer.R.string.motion_speed_dial_empty),
+                hint = stringResource(com.fancyshark.wpdialer.R.string.home_speed_dial_empty),
+            )
+            // Same outlined tile as "new group".
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd() }
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    Modifier.size(72.dp).border(2.dp, Metro.Foreground),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    androidx.compose.material3.Icon(
+                        Icons.Filled.Add, null,
+                        tint = Metro.Foreground, modifier = Modifier.size(30.dp),
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
+                Text(
+                    stringResource(com.fancyshark.wpdialer.R.string.home_speed_dial_add),
+                    color = Metro.textAccent(accent),
+                    style = Metro.Type.SubHeader,
+                )
+            }
+        }
         return
     }
     val listState = rememberLazyListState()
@@ -1100,21 +1126,19 @@ fun PeoplePage(
                 // Frequent rows draw exactly like normal ones.
                 val entry = (list[i] as? FrequentRow)?.contact ?: list[i]
                 when (entry) {
-                    FrequentHeader -> Text(
+                    FrequentHeader -> com.fancyshark.wpdialer.ui.MetroListHeader(
                         stringResource(com.fancyshark.wpdialer.R.string.people_frequent),
-                        color = Metro.textAccent(accent),
-                        style = Metro.Type.Small,
-                        modifier = Modifier
+                        Modifier
                             .then(feather.rowModifier(i))
-                            .padding(top = 10.dp, bottom = 6.dp)
-                            .semantics { heading() },
+                            .padding(top = 10.dp, bottom = 6.dp),
                     )
                     is String -> {
                         Box(
                             Modifier
                                 .then(feather.rowModifier(i))
-                                .padding(top = 10.dp, bottom = 6.dp)
-                                .size(40.dp)
+                                // Same size and rhythm as a contact row.
+                                .padding(vertical = 5.dp)
+                                .size(56.dp)
                                 .background(accent)
                                 .clickable { showJump = true },
                             contentAlignment = Alignment.BottomStart,
@@ -1122,9 +1146,11 @@ fun PeoplePage(
                             Text(
                                 entry,
                                 color = Metro.onAccent(accent),
-                                style = Metro.Type.Large,
+                                style = Metro.Type.SubHeader.copy(
+                                    fontSize = com.fancyshark.wpdialer.ui.cappedSp(26f, 1.3f),
+                                ),
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(start = 5.dp),
+                                modifier = Modifier.padding(start = 7.dp),
                             )
                         }
                     }

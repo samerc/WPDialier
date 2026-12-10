@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.pager.HorizontalPager
@@ -479,8 +480,9 @@ fun Pivot(
     title: String,
     pages: List<Pair<String, @Composable () -> Unit>>,
     modifier: Modifier = Modifier,
+    /** Pass one in to know or change which page is showing. */
+    pagerState: androidx.compose.foundation.pager.PagerState = rememberPagerState { pages.size },
 ) {
-    val pagerState = rememberPagerState { pages.size }
     val scope = rememberCoroutineScope()
     Column(modifier) {
         Text(
@@ -606,6 +608,21 @@ fun MetroTextBox(
 fun cappedSp(size: Float, maxScale: Float): TextUnit {
     val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     return (size * minOf(scale, maxScale) / scale).sp
+}
+
+/**
+ * Header inside a list or page ("today", "frequent"): mid-size, light, gray,
+ * as in Windows Phone. Accent is left for values and things you can tap.
+ */
+@Composable
+fun MetroListHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        color = Metro.Subtle,
+        style = Metro.Type.Large,
+        fontWeight = FontWeight.Light,
+        modifier = modifier.semantics { heading() },
+    )
 }
 
 class AppBarAction(val icon: ImageVector, val label: String, val onClick: () -> Unit)

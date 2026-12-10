@@ -1147,6 +1147,14 @@ object Repo {
     fun historyWhen(date: Long): String =
         if (AppPrefs.relativeTimes.value) relativeTime(date) else wpTime(date)
 
+    /** Like [historyWhen], for rows that already sit under a day header. */
+    fun historyTime(date: Long): String =
+        if (AppPrefs.relativeTimes.value) {
+            relativeTime(date)
+        } else {
+            java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(date)
+        }
+
     fun formatDuration(seconds: Long): String {
         val total = seconds.coerceAtLeast(0)
         val m = total / 60

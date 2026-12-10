@@ -294,7 +294,7 @@ internal fun ContactFormScaffold(
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            stringResource(R.string.editcontact_name),
+                            sentenceCase(stringResource(R.string.editcontact_name)),
                             color = Metro.Subtle,
                             style = Metro.Type.Small,
                         )

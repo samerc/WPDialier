@@ -102,10 +102,8 @@ internal fun WpToggleRow(
     ) {
     Text(
         title,
-        color = Metro.textAccent(accent),
+        color = Metro.Subtle,
         style = Metro.Type.Small,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.sp,
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -223,10 +221,8 @@ fun SettingsScreen(
                 ) {
         Text(
             stringResource(R.string.settings_accent_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         Text(
             accentDisplayName(accent.name),
@@ -265,10 +261,8 @@ fun SettingsScreen(
         val themeMode by AppPrefs.themeMode.collectAsState()
         Text(
             stringResource(R.string.settings_theme_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         listOf(
             stringResource(R.string.settings_theme_dark) to AppPrefs.THEME_DARK,
@@ -293,10 +287,8 @@ fun SettingsScreen(
         val selawik by FontStore.selawik.collectAsState()
         Text(
             stringResource(R.string.settings_font_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         listOf(
             stringResource(R.string.settings_font_selawik) to true,
@@ -320,10 +312,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(30.dp))
             Text(
                 stringResource(R.string.settings_language_title),
-                color = accentText,
+                color = Metro.Subtle,
                 style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
             )
             Text(
                 languageOptions.firstOrNull { langSelected(it.first) }?.second
@@ -489,10 +479,8 @@ fun SettingsScreen(
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_text_replies_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         Text(
             stringResource(R.string.settings_replies_manage, replies.size),
@@ -511,10 +499,8 @@ fun SettingsScreen(
             val globalSim by AppPrefs.globalSim.collectAsState()
             Text(
                 stringResource(R.string.settings_default_sim_title),
-                color = accentText,
+                color = Metro.Subtle,
                 style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
             (listOf<Pair<String, String?>>(
@@ -547,10 +533,8 @@ fun SettingsScreen(
                 ) {
         Text(
             stringResource(R.string.settings_screening_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         Text(
             stringResource(
@@ -593,10 +577,8 @@ fun SettingsScreen(
         Spacer(Modifier.height(20.dp))
         Text(
             stringResource(R.string.settings_block_countries_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
         )
         Text(
             stringResource(R.string.settings_block_countries_hint),
@@ -650,10 +632,8 @@ fun SettingsScreen(
         val settingsScope = androidx.compose.runtime.rememberCoroutineScope()
         Text(
             stringResource(R.string.settings_blocked_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
             modifier = Modifier.padding(bottom = 4.dp),
         )
         if (!isDefaultDialer) {
@@ -668,8 +648,8 @@ fun SettingsScreen(
         } else if (blocked.isEmpty()) {
             Text(
                 stringResource(R.string.settings_blocked_none),
-                color = Metro.Foreground,
-                style = Metro.Type.Body,
+                color = Metro.Subtle,
+                style = Metro.Type.Small,
                 fontWeight = FontWeight.Light,
             )
         }
@@ -732,9 +712,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(30.dp))
             Text(
                 stringResource(R.string.acc_settings_contacts_title),
-                color = accentText,
+                color = Metro.Subtle,
                 style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
             )
             // Counted in the background (off the main thread, at most once
             // a minute) so the row can say how many groups it found.
@@ -772,9 +751,8 @@ fun SettingsScreen(
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_backup_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
         )
         val backupScope = androidx.compose.runtime.rememberCoroutineScope()
         fun backupToast(resId: Int) {
@@ -900,17 +878,15 @@ fun SettingsScreen(
                 ) {
         Text(
             stringResource(R.string.settings_default_apps_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp,
             modifier = Modifier.padding(bottom = 10.dp),
         )
         if (isDefaultDialer) {
             Text(
                 stringResource(R.string.settings_default_dialer_yes),
-                color = Metro.Foreground,
-                style = Metro.Type.Body,
+                color = Metro.Subtle,
+                style = Metro.Type.Small,
                 fontWeight = FontWeight.Light,
             )
         } else {
@@ -953,10 +929,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(30.dp))
             Text(
                 stringResource(R.string.settings_google_disabled_title),
-                color = accentText,
+                color = Metro.Subtle,
                 style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
             )
             Text(
                 stringResource(R.string.settings_google_disabled_body),
@@ -983,10 +957,8 @@ fun SettingsScreen(
             Spacer(Modifier.height(30.dp))
             Text(
                 stringResource(R.string.settings_dup_notif_title),
-                color = accentText,
+                color = Metro.Subtle,
                 style = Metro.Type.Small,
-                fontWeight = FontWeight.SemiBold,
-                letterSpacing = 1.sp,
             )
             Text(
                 stringResource(R.string.settings_dup_notif_body),
@@ -1035,9 +1007,8 @@ fun SettingsScreen(
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_setup_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
         )
         Text(
             stringResource(R.string.settings_setup_rerun),
@@ -1055,9 +1026,8 @@ fun SettingsScreen(
         Spacer(Modifier.height(30.dp))
         Text(
             stringResource(R.string.settings_about_title),
-            color = accentText,
+            color = Metro.Subtle,
             style = Metro.Type.Small,
-            fontWeight = FontWeight.SemiBold,
         )
         Text(
             stringResource(R.string.settings_about_link),

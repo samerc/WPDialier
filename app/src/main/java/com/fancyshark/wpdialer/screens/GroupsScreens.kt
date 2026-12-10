@@ -209,12 +209,6 @@ fun GroupsPage(
                         Icons.Filled.Group, null,
                         tint = Metro.onAccent(accent), modifier = Modifier.size(32.dp),
                     )
-                    Text(
-                        g.members.size.toString(),
-                        color = Metro.onAccent(accent),
-                        style = Metro.Type.Small,
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 5.dp, bottom = 2.dp),
-                    )
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {

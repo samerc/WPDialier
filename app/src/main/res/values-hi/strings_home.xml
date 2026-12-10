@@ -49,4 +49,5 @@
     <string name="search_no_results">कोई परिणाम नहीं</string>
     <string name="search_no_results_hint">आपके कॉन्टैक्ट या हाल की कॉल में “%1$s” से मेल खाता कुछ नहीं मिला</string>
     <string name="dialpad_redial_none">रीडायल के लिए अभी कोई कॉल नहीं</string>
+    <string name="home_speed_dial_add">लोगों में से जोड़ें</string>
 </resources>

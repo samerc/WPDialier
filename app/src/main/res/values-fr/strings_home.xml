@@ -49,4 +49,5 @@
     <string name="search_no_results">aucun résultat</string>
     <string name="search_no_results_hint">rien ne correspond à « %1$s » dans vos contacts ou vos appels récents</string>
     <string name="dialpad_redial_none">aucun appel à recomposer</string>
+    <string name="home_speed_dial_add">ajouter depuis les contacts</string>
 </resources>

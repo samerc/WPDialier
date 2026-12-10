@@ -256,7 +256,7 @@ fun ContactNotesPage(
                         Repo.historyTypeShort(context, item.type),
                         Repo.wpTime(item.date),
                     ),
-                    color = accentText,
+                    color = Metro.Subtle,
                     style = Metro.Type.Small,
                 )
                 Text(

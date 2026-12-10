@@ -284,10 +284,12 @@ fun ContactDetailScreen(
                     },
                 ),
             )
+            val shareLabel = stringResource(R.string.contact_share)
+            val deleteLabel = stringResource(R.string.contact_delete)
             if (!bodyOverlayOpen) MetroAppBar(
                 onSwipeDown = onReachDown,
+                // Windows Phone's contact bar: pin, link, edit.
                 actions = listOf(
-                    AppBarAction(Icons.Filled.Edit, stringResource(R.string.contact_edit)) { onEdit(id) },
                     AppBarAction(
                         if (starred) Icons.Filled.Star else Icons.Filled.StarBorder,
                         stringResource(if (starred) R.string.contact_unpin else R.string.contact_pin),
@@ -296,26 +298,7 @@ fun ContactDetailScreen(
                         scope.launch { Repo.setStarred(context, d.id, starred) }
                     },
                     AppBarAction(Icons.Filled.Link, stringResource(R.string.acc_link)) { onLink(id) },
-                    AppBarAction(Icons.Filled.Share, stringResource(R.string.contact_share)) {
-                        d.lookupKey?.let { key ->
-                            runCatching {
-                                val vcard = android.net.Uri.withAppendedPath(
-                                    android.provider.ContactsContract.Contacts.CONTENT_VCARD_URI, key,
-                                )
-                                context.startActivity(
-                                    android.content.Intent.createChooser(
-                                        android.content.Intent(android.content.Intent.ACTION_SEND)
-                                            .setType("text/x-vcard")
-                                            .putExtra(android.content.Intent.EXTRA_STREAM, vcard),
-                                        shareChooserTitle,
-                                    ),
-                                )
-                            }
-                        }
-                    },
-                    AppBarAction(Icons.Filled.Delete, stringResource(R.string.contact_delete)) {
-                        confirmDelete = true
-                    },
+                    AppBarAction(Icons.Filled.Edit, stringResource(R.string.contact_edit)) { onEdit(id) },
                 ),
                 menu = buildList {
                     add(resources.getString(R.string.groups_menu) to { showGroups = true })
@@ -348,6 +331,27 @@ fun ContactDetailScreen(
                         )
                         add(resources.getString(R.string.acc_block) to { confirmBlock = true })
                     }
+                    d.lookupKey?.let { key ->
+                        add(
+                            shareLabel to {
+                                runCatching {
+                                    val vcard = android.net.Uri.withAppendedPath(
+                                        android.provider.ContactsContract.Contacts.CONTENT_VCARD_URI, key,
+                                    )
+                                    context.startActivity(
+                                        android.content.Intent.createChooser(
+                                            android.content.Intent(android.content.Intent.ACTION_SEND)
+                                                .setType("text/x-vcard")
+                                                .putExtra(android.content.Intent.EXTRA_STREAM, vcard),
+                                            shareChooserTitle,
+                                        ),
+                                    )
+                                }
+                                Unit
+                            },
+                        )
+                    }
+                    add(deleteLabel to { confirmDelete = true })
                 },
             )
         }
@@ -950,12 +954,7 @@ private fun ProfilePage(
             ProfileFacts.upcoming(ProfileFacts.datedEvents(raws), java.time.LocalDate.now())
         }
         if (upcoming != null) {
-            Text(
-                stringResource(R.string.acc_coming_up),
-                color = accentText,
-                style = Metro.Type.Small,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 2.dp),
-            )
+            SectionHeader(stringResource(R.string.acc_coming_up))
             Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
                 Text(upcomingTitle(upcoming), color = Metro.Foreground, style = Metro.Type.Large, fontWeight = FontWeight.Light)
                 Text(upcomingSubtitle(upcoming), color = Metro.Subtle, style = Metro.Type.Small)

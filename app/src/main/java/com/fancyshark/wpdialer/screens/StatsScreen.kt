@@ -167,7 +167,7 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
         }
     }
     if (s.simShares.isNotEmpty()) {
-        Section(stringResource(R.string.stats_by_sim), accentText)
+        Section(stringResource(R.string.stats_by_sim))
         val context = LocalContext.current
         val labels = remember { com.fancyshark.wpdialer.data.Sims.options(context).associate { it.flat to it.label } }
         s.simShares.forEachIndexed { i, sh ->
@@ -184,7 +184,7 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
         }
     }
     if (s.monthly.isNotEmpty()) {
-        Section(stringResource(R.string.stats_monthly), accentText)
+        Section(stringResource(R.string.stats_monthly))
         val cal = java.util.Calendar.getInstance()
         val months = DateFormatSymbols.getInstance().shortMonths
         Bars(
@@ -198,7 +198,7 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
         )
     }
     if (s.daily.isNotEmpty()) {
-        Section(stringResource(R.string.stats_daily), accentText)
+        Section(stringResource(R.string.stats_daily))
         Bars(
             s.daily, accent, height = 90,
             labels = if (period == CallStats.Period.WEEK) {
@@ -245,30 +245,30 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
 @Composable
 private fun People(s: CallStatsResult, accentText: Color, open: (String, String?) -> Unit) {
     if (s.topByCalls.isNotEmpty()) {
-        Section(stringResource(R.string.stats_top_calls), accentText, first = true)
+        Section(stringResource(R.string.stats_top_calls), first = true)
         s.topByCalls.forEach { Person(it, "${it.calls}", open) }
     }
     if (s.topByTime.isNotEmpty()) {
-        Section(stringResource(R.string.stats_top_time), accentText)
+        Section(stringResource(R.string.stats_top_time))
         s.topByTime.forEach { Person(it, longTime(it.talkSeconds), open) }
     }
     s.longestWith?.let { w ->
-        Section(stringResource(R.string.stats_longest), accentText)
+        Section(stringResource(R.string.stats_longest))
         Person(w, Repo.formatDuration(w.talkSeconds), open)
     }
     if (s.topMissed.isNotEmpty()) {
-        Section(stringResource(R.string.stats_top_missed), accentText)
+        Section(stringResource(R.string.stats_top_missed))
         s.topMissed.forEach { Person(it, "${it.calls}", open) }
     }
     if (s.unreturned.isNotEmpty()) {
-        Section(stringResource(R.string.stats_unreturned), accentText)
+        Section(stringResource(R.string.stats_unreturned))
         s.unreturned.forEach { Person(it, "${it.calls}", open) }
     }
 }
 
 @Composable
 private fun Patterns(s: CallStatsResult, accent: Color, accentText: Color) {
-    Section(stringResource(R.string.stats_by_day), accentText, first = true)
+    Section(stringResource(R.string.stats_by_day), first = true)
     val sym = DateFormatSymbols.getInstance().shortWeekdays
     val order = listOf(2, 3, 4, 5, 6, 7, 1) // Monday first
     Bars(order.map { s.weekdayCounts[it] }, accent, height = 110, labels = order.map { sym[it].take(3) }, gap = 6)
@@ -278,11 +278,11 @@ private fun Patterns(s: CallStatsResult, accent: Color, accentText: Color) {
             color = Metro.Subtle, style = Metro.Type.Small, modifier = Modifier.padding(top = 6.dp),
         )
     }
-    Section(stringResource(R.string.stats_by_part), accentText)
+    Section(stringResource(R.string.stats_by_part))
     val partNames = listOf(R.string.stats_part_night, R.string.stats_part_morning, R.string.stats_part_afternoon, R.string.stats_part_evening)
     val total = s.partsOfDay.sum().coerceAtLeast(1)
     StatGrid(partNames.mapIndexed { i, r -> "${s.partsOfDay[i] * 100 / total}%" to stringResource(r) })
-    Section(stringResource(R.string.stats_by_hour), accentText)
+    Section(stringResource(R.string.stats_by_hour))
     Bars(
         s.hourCounts, accent, height = 110,
         labels = List(24) { if (it % 6 == 0) "$it" else "" }, gap = 2,
@@ -367,9 +367,9 @@ private fun Small(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Section(title: String, accentText: Color, first: Boolean = false) {
+private fun Section(title: String, first: Boolean = false) {
     Spacer(Modifier.height(if (first) 8.dp else 26.dp))
-    Text(title, color = accentText, style = Metro.Type.Small, fontWeight = FontWeight.SemiBold)
+    com.fancyshark.wpdialer.ui.MetroListHeader(title)
     Spacer(Modifier.height(4.dp))
 }
 

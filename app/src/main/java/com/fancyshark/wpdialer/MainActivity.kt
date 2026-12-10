@@ -1149,8 +1149,10 @@ class MainActivity : ComponentActivity() {
                             }
                             // Lets each page see when the pager settles on it (feather).
                             val pivotFrame = remember { PivotFrame() }
+                            val homePager = androidx.compose.foundation.pager.rememberPagerState { 4 }
                             CompositionLocalProvider(LocalPivotFrame provides pivotFrame) {
                             Pivot(
+                                pagerState = homePager,
                                 title = stringResource(R.string.main_pivot_title),
                                 modifier = Modifier
                                     .weight(1f)
@@ -1240,6 +1242,8 @@ class MainActivity : ComponentActivity() {
                                             onOpen = { pagePush(Screen.Contact(it.id)) },
                                             onCallNumber = { placeCall(it) },
                                             onRemoveNumber = { confirmRemoveSpeedDial = it },
+                                            // Page 2 is people: pick someone there to pin.
+                                            onAdd = { uiScope.launch { homePager.animateScrollToPage(2) } },
                                         )
                                     },
                                     stringResource(R.string.main_page_people) to {
@@ -1278,15 +1282,22 @@ class MainActivity : ComponentActivity() {
                                         pagePush(Screen.NewContact())
                                     },
                                 ),
-                                menu = listOf(
+                                menu = listOf<Pair<String, () -> Unit>>(
                                     stringResource(R.string.stats_menu) to { pagePush(Screen.Stats) },
                                     stringResource(R.string.main_menu_settings) to { pagePush(Screen.Settings) },
-                                    stringResource(
-                                        if (missedOnly) R.string.main_menu_all_calls
-                                        else R.string.main_menu_missed_only,
-                                    ) to { setMissedOnly(!missedOnly) },
-                                    stringResource(R.string.main_menu_delete_all_history) to { confirmClearHistory = true },
-                                ),
+                                ) + if (homePager.currentPage != 0) {
+                                    emptyList()
+                                } else {
+                                    // History actions only on the history page.
+                                    listOf<Pair<String, () -> Unit>>(
+                                        stringResource(
+                                            if (missedOnly) R.string.main_menu_all_calls
+                                            else R.string.main_menu_missed_only,
+                                        ) to { setMissedOnly(!missedOnly) },
+                                        stringResource(R.string.main_menu_delete_all_history) to
+                                            { confirmClearHistory = true },
+                                    )
+                                },
                                 onSwipeDown = if (reachEnabled) {
                                     { triggerReach(contentHeightPx * 0.42f) }
                                 } else {
@@ -1359,6 +1370,7 @@ class MainActivity : ComponentActivity() {
                         Screen.Search -> SearchScreen(
                             contacts,
                             accent.color,
+                            frequent = frequentContacts,
                             history = history,
                             onOpenCall = { pagePush(Screen.CallDetails(it.number, it.name)) },
                         ) {
