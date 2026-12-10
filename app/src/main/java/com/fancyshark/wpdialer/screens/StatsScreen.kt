@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -124,27 +126,33 @@ private fun Overview(s: CallStatsResult, accent: Color, accentText: Color, perio
         )
     }
     Spacer(Modifier.height(16.dp))
-    Row(Modifier.fillMaxWidth()) {
-        Small(s.incoming.toString(), stringResource(R.string.stats_incoming), Modifier.weight(1f))
-        Small(s.outgoing.toString(), stringResource(R.string.stats_outgoing), Modifier.weight(1f))
-        Small(s.missed.toString(), stringResource(R.string.stats_missed), Modifier.weight(1f))
-        Small(s.rejected.toString(), stringResource(R.string.stats_declined), Modifier.weight(1f))
-    }
+    StatGrid(
+        listOf(
+            s.incoming.toString() to stringResource(R.string.stats_incoming),
+            s.outgoing.toString() to stringResource(R.string.stats_outgoing),
+            s.missed.toString() to stringResource(R.string.stats_missed),
+            s.rejected.toString() to stringResource(R.string.stats_declined),
+        ),
+    )
     Spacer(Modifier.height(16.dp))
-    Row(Modifier.fillMaxWidth()) {
-        Small(Repo.formatDuration(s.averageSeconds), stringResource(R.string.stats_average), Modifier.weight(1f))
-        Small(Repo.formatDuration(s.longestSeconds), stringResource(R.string.stats_longest), Modifier.weight(1f))
-        Small(longTime(s.incomingTalkSeconds), stringResource(R.string.stats_in_talk), Modifier.weight(1f))
-        Small(longTime(s.outgoingTalkSeconds), stringResource(R.string.stats_out_talk), Modifier.weight(1f))
-    }
+    StatGrid(
+        listOf(
+            Repo.formatDuration(s.averageSeconds) to stringResource(R.string.stats_average),
+            Repo.formatDuration(s.longestSeconds) to stringResource(R.string.stats_longest),
+            longTime(s.incomingTalkSeconds) to stringResource(R.string.stats_in_talk),
+            longTime(s.outgoingTalkSeconds) to stringResource(R.string.stats_out_talk),
+        ),
+    )
     val inbound = s.incoming + s.missed + s.rejected
     Spacer(Modifier.height(16.dp))
-    Row(Modifier.fillMaxWidth()) {
-        Small(s.uniquePeople.toString(), stringResource(R.string.stats_people), Modifier.weight(1f))
-        Small(s.perDay.toString(), stringResource(R.string.stats_per_day), Modifier.weight(1f))
-        Small(if (inbound > 0) "${(s.missed * 100) / inbound}%" else "-", stringResource(R.string.stats_missed_rate), Modifier.weight(1f))
-        Small("${s.unknownPercent}%", stringResource(R.string.stats_unknown), Modifier.weight(1f))
-    }
+    StatGrid(
+        listOf(
+            s.uniquePeople.toString() to stringResource(R.string.stats_people),
+            s.perDay.toString() to stringResource(R.string.stats_per_day),
+            (if (inbound > 0) "${(s.missed * 100) / inbound}%" else "-") to stringResource(R.string.stats_missed_rate),
+            "${s.unknownPercent}%" to stringResource(R.string.stats_unknown),
+        ),
+    )
     if (s.newPeople != null || s.longestWith != null) {
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth()) {
@@ -272,11 +280,7 @@ private fun Patterns(s: CallStatsResult, accent: Color, accentText: Color) {
     Section(stringResource(R.string.stats_by_part), accentText)
     val partNames = listOf(R.string.stats_part_night, R.string.stats_part_morning, R.string.stats_part_afternoon, R.string.stats_part_evening)
     val total = s.partsOfDay.sum().coerceAtLeast(1)
-    Row(Modifier.fillMaxWidth()) {
-        partNames.forEachIndexed { i, r ->
-            Small("${s.partsOfDay[i] * 100 / total}%", stringResource(r), Modifier.weight(1f))
-        }
-    }
+    StatGrid(partNames.mapIndexed { i, r -> "${s.partsOfDay[i] * 100 / total}%" to stringResource(r) })
     Section(stringResource(R.string.stats_by_hour), accentText)
     Bars(
         s.hourCounts, accent, height = 110,
@@ -315,9 +319,21 @@ private fun Bars(values: List<Int>, accent: Color, height: Int, labels: List<Str
             labels.forEach {
                 Text(
                     it, color = Metro.Subtle, style = Metro.Type.Tiny, maxLines = 1, softWrap = false,
-                    modifier = Modifier.weight(1f),
+                    // A label may be wider than its column (hours); let it run on.
+                    modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start, unbounded = true),
                 )
             }
+        }
+    }
+}
+
+/** Four figures across; two across once the system text size is large. */
+@Composable
+private fun StatGrid(items: List<Pair<String, String>>) {
+    val columns = if (LocalDensity.current.fontScale > 1.3f) 2 else 4
+    items.chunked(columns).forEachIndexed { i, row ->
+        Row(Modifier.fillMaxWidth().padding(top = if (i == 0) 0.dp else 12.dp)) {
+            row.forEach { (value, label) -> Small(value, label, Modifier.weight(1f)) }
         }
     }
 }

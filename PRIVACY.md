@@ -57,6 +57,9 @@ account you have chosen, like any contact you add yourself.
   contact address, map tiles are fetched from OpenStreetMap's servers. Like
   any web request, this exposes your IP address to them. See the
   [OSMF privacy policy](https://osmfoundation.org/wiki/Privacy_Policy).
+- **Google Play (rating prompt)** — after some days of use the app may ask
+  Google Play to show its rating sheet. Anything you write there goes to
+  Google, not to us.
 - **Google Play services (code scanner)** — the optional QR scan uses
   Google's on-device code scanner, which runs under Google's own privacy
   terms. It is used only when you start a scan.

@@ -674,7 +674,8 @@ fun MetroAppBar(
                 Text(
                     "•••",
                     color = if (stripFocused) Metro.textAccent(accent.color) else Metro.Foreground,
-                    fontSize = 14.sp,
+                    // Fixed size: a scaled glyph grows into the buttons.
+                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toSp() },
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(end = 20.dp),
                 )
@@ -701,7 +702,8 @@ fun MetroAppBar(
                 Text(
                     "•••",
                     color = if (dotsFocused) Metro.textAccent(accent.color) else Metro.Foreground,
-                    fontSize = 14.sp,
+                    // Fixed size: a scaled glyph grows into the buttons.
+                    fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toSp() },
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 6.dp),
                 )
@@ -710,7 +712,10 @@ fun MetroAppBar(
                 Modifier
                     .align(Alignment.Center)
                     .padding(top = 14.dp, bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                // Closer together at large text sizes, to stay clear of the dots.
+                horizontalArrangement = Arrangement.spacedBy(
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f) 16.dp else 28.dp,
+                ),
             ) {
                 actions.forEach { action ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -46,6 +46,9 @@ object SettingsBackup {
     // every launch, so restore refuses it even when the file says otherwise.
     private val KNOWN_TYPES = mapOf(
         "accent" to "s",
+        "review_first_seen" to "l",
+        "review_opens" to "i",
+        "review_asked" to "b",
         "font_selawik" to "b",
         "haptics" to "b",
         "haptics_level" to "i",

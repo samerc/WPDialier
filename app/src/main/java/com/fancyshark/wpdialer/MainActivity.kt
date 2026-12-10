@@ -399,6 +399,22 @@ class MainActivity : ComponentActivity() {
         ) {
             permissionLauncher.launch(corePermissions())
         }
+
+        // Rating sheet: only on a plain launch from the home screen of a
+        // working setup, never over a dial request, a call or a full page.
+        if (savedInstanceState == null && intent?.action == Intent.ACTION_MAIN &&
+            com.fancyshark.wpdialer.data.AppPrefs.setupDone.value &&
+            isDefaultDialer.value && !showWhatsNew.value &&
+            com.fancyshark.wpdialer.data.ReviewPrompt.recordOpen(this)
+        ) {
+            mainHandler.postDelayed({
+                if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+                    CallManager.call.value == null
+                ) {
+                    com.fancyshark.wpdialer.data.ReviewPrompt.show(this)
+                }
+            }, 4_000)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
