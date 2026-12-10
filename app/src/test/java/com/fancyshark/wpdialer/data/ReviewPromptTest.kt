@@ -16,4 +16,11 @@ class ReviewPromptTest {
         assertFalse(ReviewPrompt.shouldAsk(first + 30 * day, first, 50, true))
         assertFalse(ReviewPrompt.shouldAsk(first, 0, 50, false))
     }
+
+    @Test
+    fun itsCountersStayOutOfBackups() {
+        assertFalse(SettingsBackup.accepts("review_first_seen", "l", null))
+        assertFalse(SettingsBackup.accepts("review_opens", "i", null))
+        assertFalse(SettingsBackup.accepts("review_asked", "b", null))
+    }
 }
